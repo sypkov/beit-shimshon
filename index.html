@@ -314,6 +314,147 @@
     .photo-link-section { padding-left: 20px; padding-right: 20px; }
   }
 
+
+  /* Сезонный циферблат: активный период делится на двенадцать равных секторов. */
+  .hal-clock-section { padding-top: 20px; }
+  .hal-clock {
+    --clock-accent: #d8b961;
+    --clock-tint: rgba(201,168,76,.23);
+    --clock-ink: #e8e4d8;
+    display: grid;
+    grid-template-columns: minmax(0, 248px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 18px 16px;
+    border: 1px solid #2d2b2c;
+    background: rgba(12,15,20,.62);
+    border-radius: 12px;
+  }
+  .hal-clock[data-phase="night"] {
+    --clock-accent: #9ebde9;
+    --clock-tint: rgba(118,156,214,.25);
+    --clock-ink: #e1e9f5;
+  }
+  .hal-clock-face {
+    --hour-start: 0deg;
+    --hour-end: 30deg;
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 248px;
+    justify-self: center;
+    border-radius: 50%;
+    border: 1px solid var(--clock-accent);
+    background: conic-gradient(from 0deg, #171b23 0deg var(--hour-start),
+      var(--clock-tint) var(--hour-start) var(--hour-end),
+      #171b23 var(--hour-end) 360deg);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.4), 0 5px 25px rgba(0,0,0,.24);
+  }
+  .hal-clock-inner {
+    position: absolute;
+    inset: 23%;
+    border: 1px solid rgba(220,205,170,.15);
+    border-radius: 50%;
+    background: radial-gradient(circle, #141b25, #10151c);
+  }
+  .hal-clock-tick {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hal-clock-tick::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - .5px);
+    top: 3%;
+    width: 1px;
+    height: 7%;
+    background: var(--clock-accent);
+    opacity: .48;
+  }
+  .hal-clock-number {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 12%;
+    aspect-ratio: 1;
+    color: #b4b3b0;
+    font: 500 15px/1 'Inter', sans-serif;
+    border-radius: 50%;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hal-clock-number.active {
+    color: #10151c;
+    background: var(--clock-accent);
+    font-weight: 600;
+    box-shadow: 0 0 13px var(--clock-tint);
+  }
+  .hal-clock-hand {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: rotate(0deg);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hal-clock-hand::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1.5px);
+    top: 12%;
+    height: 39%;
+    width: 3px;
+    background: linear-gradient(var(--clock-accent), #e8e4d8);
+    border-radius: 3px;
+    box-shadow: 0 0 8px var(--clock-tint);
+  }
+  .hal-clock-pin {
+    position: absolute;
+    inset: 47.8%;
+    border-radius: 50%;
+    background: var(--clock-accent);
+    border: 2px solid #15191f;
+    z-index: 3;
+  }
+  .hal-clock-details { min-width: 0; }
+  .hal-clock-civil { color: #aaa9a5; font-size: 11px; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+  .hal-clock-current {
+    color: var(--clock-accent);
+    font: 600 27px/1.15 'Cormorant Garamond', Georgia, serif;
+    margin-bottom: 6px;
+  }
+  .hal-clock-interval {
+    color: var(--clock-ink);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 500;
+    padding-bottom: 15px;
+  }
+  .hal-clock-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin: 8px 0;
+    color: #aaa9a5;
+    font-size: 12px;
+  }
+  .hal-clock-meta strong { color: var(--clock-ink); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hal-clock-progress {
+    width: 100%; height: 3px; border-radius: 3px; background: #353943; overflow: hidden; margin: 14px 0 10px;
+  }
+  .hal-clock-progress > div { width: 0%; background: var(--clock-accent); height: 100%; border-radius: inherit; }
+  .hal-clock-basis { color: #a4a4a2; font-size: 11px; line-height: 1.55; }
+  @media (max-width: 570px) {
+    .hal-clock { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+    .hal-clock-face { max-width: 212px; }
+    .hal-clock-details { width: 100%; max-width: 290px; justify-self: center; }
+    .hal-clock-current, .hal-clock-civil, .hal-clock-interval, .hal-clock-basis { text-align: center; }
+  }
+
   .zmanim-list { display: flex; flex-direction: column; gap: 6px; }
 
   .zmanim-item {
@@ -654,6 +795,211 @@ function renderText(value) {
   }).join('');
 }
 
+// Сезонные часы Саратова: 12 часов от восхода до захода и 12 обратно.
+// Используем точные границы текущего периода, в том числе соседние даты.
+const CLOCK_TZ = 'Europe/Saratov';
+const CLOCK_LAT = 51.54048;
+const CLOCK_LON = 45.99010;
+const CLOCK_UTC_OFFSET = 4;
+const CLOCK_DAY = 86400000;
+let clockZmanim = new Map();
+let halachicClockTimer = null;
+const calculatedSolar = new Map();
+const saratovFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: CLOCK_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
+
+function saratovWallTime(now) {
+  const p = {};
+  for (const part of saratovFormatter.formatToParts(now)) {
+    if (part.type !== 'literal') p[part.type] = Number(part.value);
+  }
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, now.getMilliseconds());
+}
+
+function clockDateKey(day) {
+  const t = new Date(day);
+  return [String(t.getUTCDate()).padStart(2, '0'),
+    String(t.getUTCMonth() + 1).padStart(2, '0'), t.getUTCFullYear()].join('.');
+}
+
+function clockSeconds(text) {
+  const raw = String(text || '').trim();
+  let m = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) m = raw.match(/^Date\(\d+,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\)$/);
+  if (!m) return null;
+  const h = Number(m[1]), min = Number(m[2]), sec = Number(m[3] || 0);
+  return h < 24 && min < 60 && sec < 60 ? h * 3600 + min * 60 + sec : null;
+}
+
+// Запасной астрономический расчёт (зенит 90°50′), если в zmanim нет даты.
+// В интерфейсе такие границы обязательно отмечаются как расчётные.
+function clockSolarAltitude(time) {
+  const rad = Math.PI / 180;
+  const norm = n => ((n % 360) + 360) % 360;
+  const t = (time / CLOCK_DAY + 2440587.5 - 2451545) / 36525;
+  const L = norm(280.46646 + t * (36000.76983 + t * 0.0003032));
+  const M = norm(357.52911 + t * (35999.05029 - 0.0001537 * t));
+  const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+  const c = Math.sin(M * rad) * (1.914602 - t * (0.004817 + 0.000014 * t)) +
+    Math.sin(2 * M * rad) * (0.019993 - 0.000101 * t) + Math.sin(3 * M * rad) * 0.000289;
+  const omega = 125.04 - 1934.136 * t;
+  const lambda = (L + c - 0.00569 - 0.00478 * Math.sin(omega * rad)) * rad;
+  const epsilon0 = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60;
+  const epsilon = (epsilon0 + 0.00256 * Math.cos(omega * rad)) * rad;
+  const decl = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
+  const y = Math.tan(epsilon / 2) ** 2;
+  const eq = 4 / rad * (y * Math.sin(2 * L * rad) - 2 * e * Math.sin(M * rad) +
+    4 * e * y * Math.sin(M * rad) * Math.cos(2 * L * rad) -
+    0.5 * y * y * Math.sin(4 * L * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+  const utcMinutes = ((time % CLOCK_DAY + CLOCK_DAY) % CLOCK_DAY) / 60000;
+  const hourAngle = ((((utcMinutes + eq + 4 * CLOCK_LON) % 1440 + 1440) % 1440) / 4 - 180) * rad;
+  const lat = CLOCK_LAT * rad;
+  return Math.asin(Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(hourAngle)) / rad;
+}
+
+function clockCalculatedBounds(day) {
+  if (calculatedSolar.has(day)) return calculatedSolar.get(day);
+  const localMidnightUTC = day - CLOCK_UTC_OFFSET * 3600000;
+  const horizon = -0.833333;
+  const cross = (lo, hi, rising) => {
+    const a = clockSolarAltitude(lo), b = clockSolarAltitude(hi);
+    if (rising ? !(a < horizon && b > horizon) : !(a > horizon && b < horizon)) return null;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if ((clockSolarAltitude(mid) >= horizon) === rising) hi = mid;
+      else lo = mid;
+    }
+    return Math.round((lo + hi) / 2 + CLOCK_UTC_OFFSET * 3600000);
+  };
+  const middle = localMidnightUTC + 12 * 3600000;
+  const bounds = {
+    rise: cross(localMidnightUTC, middle, true),
+    set: cross(middle, localMidnightUTC + CLOCK_DAY, false),
+    source: 'calculated'
+  };
+  calculatedSolar.set(day, bounds);
+  return bounds;
+}
+
+function clockBounds(day) {
+  const row = clockZmanim.get(clockDateKey(day));
+  if (row) {
+    const rise = clockSeconds(cellF(row, ZCOL_SUNRISE));
+    const set = clockSeconds(cellF(row, ZCOL_SUNSET));
+    if (rise !== null && set !== null && rise < set) {
+      return {rise: day + rise * 1000, set: day + set * 1000, source: 'sheet'};
+    }
+  }
+  return clockCalculatedBounds(day);
+}
+
+function getHalachicState(now = new Date()) {
+  const wall = saratovWallTime(now);
+  const day = Math.floor(wall / CLOCK_DAY) * CLOCK_DAY;
+  const today = clockBounds(day);
+  if (!today || today.rise == null || today.set == null) return null;
+  let start, end, phase, approximate = today.source !== 'sheet';
+  if (wall >= today.rise && wall < today.set) {
+    start = today.rise; end = today.set; phase = 'day';
+  } else if (wall < today.rise) {
+    const previous = clockBounds(day - CLOCK_DAY);
+    start = previous.set; end = today.rise; phase = 'night';
+    approximate ||= previous.source !== 'sheet';
+  } else {
+    const next = clockBounds(day + CLOCK_DAY);
+    start = today.set; end = next.rise; phase = 'night';
+    approximate ||= next.source !== 'sheet';
+  }
+  if (start == null || end == null || !(end > start) || wall < start || wall >= end) return null;
+  const length = (end - start) / 12;
+  const position = (wall - start) / length;
+  const hour = Math.min(12, 1 + Math.floor(position));
+  return {wall, phase, hour, position, length, start, end, approximate,
+    hourStart: start + (hour - 1) * length, hourEnd: start + hour * length,
+    remaining: Math.max(0, start + hour * length - wall)};
+}
+
+function formatClockWall(ms, seconds = true) {
+  const t = new Date(Math.round(ms / 1000) * 1000);
+  return [t.getUTCHours(), t.getUTCMinutes(), ...(seconds ? [t.getUTCSeconds()] : [])].map(x => String(x).padStart(2, '0')).join(':');
+}
+
+function formatClockDuration(ms, compact = false) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+  if (compact) return (h > 0 ? h + ' ч ' : '') + m + ' мин ' + sec + ' с';
+  return [h, m, sec].map(x => String(x).padStart(2, '0')).join(':');
+}
+
+function buildHalachicClockHTML() {
+  const numbers = Array.from({length: 12}, (_, i) => {
+    const a = (i + 0.5) * Math.PI / 6;
+    const x = 50 + 34 * Math.sin(a), y = 50 - 34 * Math.cos(a);
+    return '<span class="hal-clock-number" data-hour="' + (i + 1) +
+      '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%">' + (i + 1) + '</span>';
+  }).join('');
+  const ticks = Array.from({length: 12}, (_, i) =>
+    '<span class="hal-clock-tick" style="transform:rotate(' + i * 30 + 'deg)"></span>').join('');
+  return '<div class="section hal-clock-section">' +
+    '<div class="section-label"><span>◷</span> Алахические часы · Саратов</div>' +
+    '<div id="hal-clock" class="hal-clock" data-phase="day">' +
+    '<div class="hal-clock-face" aria-hidden="true">' +
+    '<div class="hal-clock-inner"></div>' + ticks + numbers +
+    '<div class="hal-clock-hand"></div><div class="hal-clock-pin"></div></div>' +
+    '<div class="hal-clock-details">' +
+    '<div class="hal-clock-civil" id="hal-clock-civil">—</div>' +
+    '<div class="hal-clock-current" id="hal-clock-hour" aria-live="polite">Определяем час…</div>' +
+    '<div class="hal-clock-interval" id="hal-clock-interval">—</div>' +
+    '<div class="hal-clock-meta"><span>Длина часа</span><strong id="hal-clock-length">—</strong></div>' +
+    '<div class="hal-clock-meta"><span>До следующего часа</span><strong id="hal-clock-remaining">—</strong></div>' +
+    '<div class="hal-clock-progress" role="progressbar" aria-label="Прошедшая часть алахического часа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>' +
+    '<div class="hal-clock-basis" id="hal-clock-basis"></div>' +
+    '</div></div></div>';
+}
+
+function updateHalachicClock() {
+  const root = document.getElementById('hal-clock');
+  if (!root) return;
+  const state = getHalachicState();
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== value) el.textContent = value;
+  };
+  if (!state) {
+    setText('hal-clock-hour', 'Не удалось рассчитать час');
+    return;
+  }
+  root.dataset.phase = state.phase;
+  const phaseLabel = state.phase === 'day' ? 'дня' : 'ночи';
+  const face = root.querySelector('.hal-clock-face');
+  face.style.setProperty('--hour-start', (state.hour - 1) * 30 + 'deg');
+  face.style.setProperty('--hour-end', state.hour * 30 + 'deg');
+  face.querySelector('.hal-clock-hand').style.transform = 'rotate(' + (state.position * 30) + 'deg)';
+  for (const label of face.querySelectorAll('.hal-clock-number')) {
+    label.classList.toggle('active', Number(label.dataset.hour) === state.hour);
+  }
+  setText('hal-clock-civil', formatClockWall(state.wall) + ' · местное время');
+  setText('hal-clock-hour', state.hour + '-й час ' + phaseLabel);
+  setText('hal-clock-interval', formatClockWall(state.hourStart) + ' — ' + formatClockWall(state.hourEnd));
+  setText('hal-clock-length', formatClockDuration(state.length, true));
+  setText('hal-clock-remaining', formatClockDuration(state.remaining));
+  const progress = root.querySelector('.hal-clock-progress');
+  const percent = Math.max(0, Math.min(100, (state.position - (state.hour - 1)) * 100));
+  progress.firstElementChild.style.width = percent + '%';
+  progress.setAttribute('aria-valuenow', String(Math.floor(percent)));
+  setText('hal-clock-basis', (state.phase === 'day' ? 'Восход → заход: ' : 'Заход → восход: ') +
+    formatClockWall(state.start, false) + ' — ' + formatClockWall(state.end, false) +
+    (state.approximate ? ' · приблизительный астрономический расчёт' : ' · по таблице зманим'));
+}
+
+function startHalachicClock() {
+  if (halachicClockTimer !== null) clearInterval(halachicClockTimer);
+  updateHalachicClock();
+  halachicClockTimer = setInterval(updateHalachicClock, 1000);
+}
+
 function buildZmanimHTML(zRow) {
   if (!zRow) return '';
   const rows = [
@@ -743,6 +1089,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
       <div class="date-russian">${formatDateRussian(normaliseDate(dateStr))}</div>
     </div>
     <div class="card-body">
+      ${buildHalachicClockHTML()}
   `;
 
   // Шаббат
@@ -911,12 +1258,12 @@ async function loadData() {
     let zmanimRow = null;
     try {
       const zRows = await fetchSheetRows(ZMANIM_TAB);
+      clockZmanim = new Map();
       for (const row of zRows) {
         const cells = mapRow(row);
-        if (normaliseDate(cell(cells, ZCOL_DATE)) === today) {
-          zmanimRow = cells;
-          break;
-        }
+        const dateKey = normaliseDate(cell(cells, ZCOL_DATE));
+        if (dateKey) clockZmanim.set(dateKey, cells);
+        if (dateKey === today) zmanimRow = cells;
       }
     } catch (e) {
       // Лист zmanim необязателен — при ошибке просто не показываем раздел
@@ -938,6 +1285,7 @@ async function loadData() {
     }
 
     card.innerHTML = buildCard(found, nearest, zmanimRow, tanakhRow);
+    startHalachicClock();
 
     requestAnimationFrame(() => {
       const el = document.getElementById('tanakh-content');
