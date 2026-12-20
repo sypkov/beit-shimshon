@@ -126,6 +126,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 .correspondence-grid .hebrew-value{display:block;font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.53rem;line-height:1.3;color:#f0d398;direction:rtl;unicode-bidi:isolate;font-weight:400}
 .correspondence-grid .ru-value{display:block;line-height:1.3;color:#e8e4d8;font-size:.98rem;font-weight:550;margin-top:3px}
 .correspondence-grid .detail-supplement{display:block;font-size:.83rem;color:#b9c5d6;font-weight:400;margin-top:4px}
+.correspondence-grid .stone-translation{font-size:.92rem;line-height:1.45;color:#ead8ae;font-weight:500;max-width:23em;overflow-wrap:normal;word-break:normal}
 .correspondence-grid .symbol-line{display:flex;justify-content:center;align-items:center;gap:7px}
 .zodiac-symbol{color:#e4c57c;font-size:1.6rem;line-height:1.1;font-weight:400}
 .color-swatches{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
@@ -165,7 +166,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <div class="detail-row" id="planetLetterRow" hidden><dt>Буква планеты</dt><dd class="letter-value" id="planetLetter" lang="he" dir="rtl"></dd></div>
 </dl></div>
 <div class="correspondence-group"><h3 class="correspondence-heading">Духовные соответствия</h3><dl class="correspondence-grid">
-<div class="detail-row" id="sefirahRow" hidden><dt>Сфира</dt><dd><span class="hebrew-value" id="sefirahHeb" lang="he" dir="rtl"></span><span class="ru-value" id="sefirah"></span></dd></div><div class="detail-row permutation" id="aspectRow" hidden><dt>Бхина часа</dt><dd id="aspect" lang="he" dir="rtl"></dd></div><div class="detail-row" id="tribeRow" hidden><dt>Колено</dt><dd><span class="hebrew-value" id="tribeHeb" lang="he" dir="rtl"></span><span class="ru-value" id="tribe"></span></dd></div><div class="detail-row" id="stoneRow" hidden><dt>Камень</dt><dd><span class="hebrew-value" id="stoneHeb" lang="he" dir="rtl"></span><span class="ru-value" id="stone"></span></dd></div>
+<div class="detail-row" id="sefirahRow" hidden><dt>Сфира</dt><dd><span class="hebrew-value" id="sefirahHeb" lang="he" dir="rtl"></span><span class="ru-value" id="sefirah"></span></dd></div><div class="detail-row permutation" id="aspectRow" hidden><dt>Бхина часа</dt><dd id="aspect" lang="he" dir="rtl"></dd></div><div class="detail-row" id="tribeRow" hidden><dt>Колено</dt><dd><span class="hebrew-value" id="tribeHeb" lang="he" dir="rtl"></span><span class="ru-value" id="tribe"></span></dd></div><div class="detail-row" id="stoneRow" hidden><dt>Камень</dt><dd><span class="hebrew-value" id="stoneHeb" lang="he" dir="rtl"></span><span class="ru-value" id="stone"></span><span class="detail-supplement stone-translation" id="stoneSuffix"></span></dd></div>
 </dl></div>
 <div class="correspondence-group"><h3 class="correspondence-heading">Буквенные сочетания</h3><dl class="correspondence-grid">
 <div class="detail-row permutation" id="anaRow" hidden><dt>Цируф — Ана бе-коах</dt><dd id="ana" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="amshRow" hidden><dt>Цируф — אמ״ש</dt><dd id="amsh" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="threeRow" hidden><dt>Цируф (3 буквы)</dt><dd id="three" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="fourRow" hidden><dt>Цируф (4 буквы)</dt><dd id="four" lang="he" dir="rtl"></dd></div><div class="detail-row permutation combination-card" id="combinationRow" hidden><dt>Цируф Имен</dt><dd id="combination" lang="he" dir="rtl"></dd></div>
@@ -299,6 +300,13 @@ function setText(id,value){const el=$(id);if(el.textContent!==value)el.textConte
 function bilingual(ru,he){return [ru,he].filter(Boolean).join(" · ");}
 function setField(id,value){$(id+"Row").hidden=!value;setText(id,value||"");}
 
+const STONE_TRANSLATIONS=[["אודם","Одем","Рубин, сердолик или карнеол"],["פטדה","Питда","Топаз, хризолит или перидот"],["ברקת","Барекет","Изумруд"],["נפך","Нофех","Карбункул, гранат или бирюза"],["ספיר","Сапир","Сапфир"],["יהלום","Яхалом","Алмаз или бриллиант"],["לשם","Лешем","Опал, янтарь или гиацинт"],["שבו","Шево","Агат"],["אחלמה","Ахлама","Аметист"],["תרשיש","Таршиш","Аквамарин или хризолит"],["שהם","Шоам","Оникс, сардоникс или малахит"],["ישפה","Яшфе","Яшма"]];
+function stoneTranslation(he,ru){
+ const normalized=value=>String(value||"").normalize("NFC").replace(/[\u0591-\u05bd\u05bf-\u05c7]/g,"").trim().toLowerCase();
+ const h=normalized(he),n=normalized(ru);
+ return STONE_TRANSLATIONS.find(([hebrew,name])=>hebrew===h||normalized(name)===n)?.[2]||"";
+}
+
 function setBilingualField(id,ru,he,suffix=""){
  $(id+"Row").hidden=!(ru||he||suffix);
  setText(id,ru||"");setText(id+"Heb",he||"");$(id+"Heb").hidden=!he;
@@ -371,7 +379,7 @@ function render(){
  setField("color",r?.color||"");renderSwatches(r?.color||"");setField("planetLetter",r?.planetLetter||"");
  setBilingualField("month",r?.month,r?.monthHeb,r?.monthLetter?"Буква: "+r.monthLetter:"");
  setBilingualField("zodiac",r?.zodiac,r?.zodiacHeb);setText("zodiacSymbol",ZODIAC_SYMBOLS[r?.zodiac]||"");
- setBilingualField("sefirah",r?.sefirah,r?.sefirahHeb);setBilingualField("tribe",r?.tribe,r?.tribeHeb);setBilingualField("stone",r?.stone,r?.stoneHeb);
+ setBilingualField("sefirah",r?.sefirah,r?.sefirahHeb);setBilingualField("tribe",r?.tribe,r?.tribeHeb);setBilingualField("stone",r?.stone,r?.stoneHeb,stoneTranslation(r?.stoneHeb,r?.stone));
  setField("ana",r?.ana||"");setField("amsh",r?.amsh||"");setField("three",r?.three||"");setField("four",r?.four||"");setField("aspect",r?.aspect||"");setField("combination",r?.combination||"");setInside(r?.inside||"");
  setText("source",r?.page?"מדרש הכוכבים · стр. "+r.page:"מדרש הכוכבים");
  setText("status",loading?"Обновление данных Google Sheets…":lastLoad?(error?error+" Показаны последние полученные данные.":"Google Sheets · обновлено "+clockHms(localParts(new Date(lastLoad)).seconds)): (error?error+" ":"")+"Резервная копия данных от "+SNAPSHOT_DATE);
