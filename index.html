@@ -13,7 +13,7 @@
 <meta name="application-name" content="Бейт Шимшон">
 <meta name="theme-color" content="#0a1628">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -138,6 +138,44 @@
     color: #e8e4d8;
     white-space: pre-wrap;
   }
+
+
+  /* Единое оформление разметки текстовых ячеек. */
+  .rich-text { white-space: normal; overflow-wrap: anywhere; }
+  .rich-paragraph, .rich-quote { white-space: pre-wrap; }
+  .rich-text > * + * { margin-top: 0.7em; }
+  .rich-text strong { font-weight: 600; }
+  .rich-text em { font-style: italic; }
+  .rich-heading {
+    color: #e6cd83;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rich-heading.level-1 { font-size: 1.38em; }
+  .rich-heading.level-2 { font-size: 1.26em; }
+  .rich-heading.level-3 { font-size: 1.15em; }
+  .rich-heading.level-4 { font-size: 1.06em; color: #e8e4d8; }
+  .rich-heading.level-5,
+  .rich-heading.level-6 { font-size: 1em; color: #e8e4d8; }
+  .rich-quote {
+    padding: 6px 12px;
+    border-left: 2px solid #c9a84c;
+    background: rgba(201,168,76,0.07);
+    color: #d4c99a;
+    font-style: italic;
+  }
+  .rich-link {
+    color: #e6cd83;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
+  }
+  .rich-link:hover { color: #fff0bc; }
+  .rich-link:focus-visible { outline: 2px solid #c9a84c; outline-offset: 3px; border-radius: 2px; }
+  .tanakh-reference { font-weight: 600; }
+  .tanakh-passage { margin-top: 0.25em; }
 
   .section-text.tehilim {
     font-family: 'Cormorant Garamond', serif;
@@ -481,18 +519,139 @@ function buildTanakhHTML(cText, dText) {
     const c = cLines[i] || '';
     const d = dLines[i] || '';
     const bits = [];
-    if (c) bits.push(`<strong>${c}</strong>`);
-    if (d) bits.push(d);
-    if (bits.length) pairs.push(bits.join('<br>'));
+    if (c) bits.push(`<div class="tanakh-reference rich-text">${renderText(c)}</div>`);
+    if (d) bits.push(`<div class="tanakh-passage rich-text">${renderText(d)}</div>`);
+    if (bits.length) pairs.push(`<div class="tanakh-pair">${bits.join('')}</div>`);
   }
-  return pairs.join('<br><br>');
+  return pairs.join('');
 }
 
-// Заменяет "***" в тексте на красивый декоративный разделитель
-function withDividers(text) {
-  if (!text) return '';
-  const DIVIDER = '<div class="text-divider"><span>✦</span></div>';
-  return text.split('***').map(s => s.trim()).join(DIVIDER);
+// Единая безопасная разметка текстовых ячеек.
+// *** — всегда разделитель, а не жирный курсив.
+function escapeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function renderInline(value, depth = 0, allowLinks = true) {
+  const text = String(value ?? '');
+  if (depth > 8) return escapeText(text);
+  let html = '';
+  let i = 0;
+  const word = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+  while (i < text.length) {
+    // Только HTTP(S); HTML из ячеек остается обычным текстом.
+    if (allowLinks && text[i] === '[') {
+      const match = text.slice(i).match(/^\[([^\]\n]+)\]\((https?:\/\/(?:[^\s<>()]|\([^()\s<>]*\))+)\)/i);
+      if (match) {
+        try {
+          const url = new URL(match[2]);
+          if (url.protocol === 'https:' || url.protocol === 'http:') {
+            html += '<a class="rich-link" href="' + escapeText(url.href) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              renderInline(match[1], depth + 1, false) + '</a>';
+            i += match[0].length;
+            continue;
+          }
+        } catch (_) { /* Некорректная ссылка остается текстом. */ }
+      }
+    }
+
+    // Обратная косая черта позволяет оставить знак разметки буквальным.
+    if (text[i] === '\\' && /[*_#>\[\]\\]/.test(text[i + 1] || '')) {
+      html += escapeText(text[i + 1]);
+      i += 2;
+      continue;
+    }
+
+    const run = (text[i] === '*' || text[i] === '_') ? text.slice(i).match(/^(?:\*+|_+)/) : null;
+    if (run) {
+      const marker = run[0];
+      const char = marker[0];
+      const start = i + marker.length;
+      const canOpen = marker.length <= 2 && start < text.length &&
+        !/\s/.test(text[start]) && !(char === '_' && word(text[i - 1]));
+      if (canOpen) {
+        let end = text.indexOf(marker, start);
+        while (end !== -1) {
+          const isExact = text[end - 1] !== char && text[end + marker.length] !== char;
+          const previous = text[end - 1];
+          const next = text[end + marker.length];
+          if (end > start && isExact && !/\s/.test(previous) &&
+              !(char === '_' && word(next)) && text[end - 1] !== '\\') {
+            const tag = marker.length === 2 ? 'strong' : 'em';
+            html += '<' + tag + '>' + renderInline(text.slice(start, end), depth + 1, allowLinks) + '</' + tag + '>';
+            i = end + marker.length;
+            break;
+          }
+          end = text.indexOf(marker, end + marker.length);
+        }
+        if (end !== -1) continue;
+      }
+      html += escapeText(marker);
+      i = start;
+      continue;
+    }
+    html += escapeText(text[i++]);
+  }
+  return html;
+}
+
+function renderText(value) {
+  if (value == null || value === '') return '';
+  const text = String(value).replace(/\r\n?/g, '\n');
+  // Разбиваем по точному сочетанию трех звездочек, в том числе
+  // в старых записях, где разделитель не вынесен на отдельную строку.
+  const chunks = [];
+  let start = 0;
+  for (const match of text.matchAll(/\*+/g)) {
+    if (match[0].length !== 3 || text[match.index - 1] === '\\') continue;
+    chunks.push({ text: text.slice(start, match.index) });
+    chunks.push({ divider: true });
+    start = match.index + 3;
+  }
+  chunks.push({ text: text.slice(start) });
+
+  return chunks.map(chunk => {
+    if (chunk.divider) return '<div class="text-divider" role="separator" aria-label="Разделитель"><span aria-hidden="true">✦</span></div>';
+    const lines = chunk.text.trim().split('\n');
+    const blocks = [];
+    let paragraph = [], quote = [];
+    const flushParagraph = () => {
+      if (paragraph.length) blocks.push('<p class="rich-paragraph">' + paragraph.map(line => renderInline(line)).join('\n') + '</p>');
+      paragraph = [];
+    };
+    const flushQuote = () => {
+      if (quote.length) blocks.push('<blockquote class="rich-quote">' + quote.map(line => renderInline(line)).join('\n') + '</blockquote>');
+      quote = [];
+    };
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) { flushParagraph(); flushQuote(); continue; }
+
+      const heading = trimmed.match(/^(#{1,6})[ \t]+(.+?)\s*$/);
+      // Совместимость с уже существующими короткими заголовками **...**.
+      const legacyHeading = trimmed.match(/^\*\*([^*\n]+)\*\*$/);
+      if (heading || legacyHeading) {
+        flushParagraph();
+        flushQuote();
+        const level = heading ? heading[1].length : 2;
+        const tag = 'h' + Math.min(level + 1, 6);
+        const title = heading ? heading[2].replace(/[ \t]+#+[ \t]*$/, '') : legacyHeading[1];
+        blocks.push('<' + tag + ' class="rich-heading level-' + level + '">' + renderInline(title) + '</' + tag + '>');
+        continue;
+      }
+
+      const quoted = line.match(/^[ \t]*>[ \t]?(.*)$/);
+      if (quoted) { flushParagraph(); quote.push(quoted[1]); continue; }
+      flushQuote();
+      paragraph.push(line);
+    }
+    flushParagraph();
+    flushQuote();
+    return blocks.join('');
+  }).join('');
 }
 
 function buildZmanimHTML(zRow) {
@@ -535,7 +694,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
   let communityPhrase = '';
   if (community) {
     const soul = (gender === 'ж') ? 'да упокоится душа её в Ган Эдене' : 'да упокоится душа его в Ган Эдене';
-    communityPhrase = `Сегодня йорцайт у членов нашей общины: <strong>${community}</strong>, ${soul}`;
+    communityPhrase = `Сегодня йорцайт у членов нашей общины: <strong>${renderInline(community)}</strong>, ${soul}`;
   }
 
   // Йорцайт праведников
@@ -550,7 +709,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
       .split(/\.\s*(?=Рав\s)/)
       .map(s => s.trim())
       .filter(s => s.length > 2);
-    yortsaitHTML = items.map(i => `<div class="yortsait-item">${i}</div>`).join('');
+    yortsaitHTML = items.map(i => `<div class="yortsait-item rich-text">${renderText(i)}</div>`).join('');
   }
 
   // Ближайшие йорцайты членов общины (будущие даты)
@@ -558,7 +717,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
   if (nearestYortsaits && nearestYortsaits.length) {
     nearestHTML = nearestYortsaits.map(r => {
       const soul = (r.gender === 'ж') ? 'да упокоится душа её в Ган Эдене' : 'да упокоится душа его в Ган Эдене';
-      return `<div class="yortsait-item">${formatDateRussian(r.dateStr)} — <strong>${r.name}</strong>, ${soul}</div>`;
+      return `<div class="yortsait-item">${formatDateRussian(r.dateStr)} — <strong>${escapeText(r.name)}</strong>, ${soul}</div>`;
     }).join('');
   }
 
@@ -591,7 +750,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section shabbat-section">
         <div class="section-label"><span>✡️</span> Шаббат</div>
-        <div class="section-text shabbat-text">${shabbat}</div>
+        <div class="section-text shabbat-text rich-text">${renderText(shabbat)}</div>
       </div>`;
   }
 
@@ -609,7 +768,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section">
         <div class="section-label"><span>📖</span> Теилим</div>
-        <div class="section-text tehilim">${tehilim}</div>
+        <div class="section-text tehilim rich-text">${renderText(tehilim)}</div>
       </div>`;
   }
 
@@ -618,7 +777,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section">
         <div class="section-label"><span>📜</span> Общее</div>
-        <div class="section-text">${withDividers(general)}</div>
+        <div class="section-text rich-text">${renderText(general)}</div>
       </div>`;
   }
 
@@ -655,7 +814,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section">
         <div class="section-label"><span>✨</span> Толкование сновидений</div>
-        <div class="section-text">${additional}</div>
+        <div class="section-text rich-text">${renderText(additional)}</div>
       </div>`;
   }
 
@@ -673,7 +832,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section">
         <div class="section-label"><span>💡</span> Мудрость дня</div>
-        <div class="section-text">${wisdom}</div>
+        <div class="section-text rich-text">${renderText(wisdom)}</div>
       </div>`;
   }
 
@@ -683,7 +842,7 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
     html += `
       <div class="section">
         <div class="section-label"><span>📚</span> Ежедневное изучение ТаНаХа — Танах Йоми</div>
-        <div class="section-text clamped" id="tanakh-content">${tanakhBody}</div>
+        <div class="section-text clamped rich-text" id="tanakh-content">${tanakhBody}</div>
         <button class="expand-btn" id="tanakh-toggle" onclick="toggleTanakh()">Развернуть</button>
       </div>`;
   }
