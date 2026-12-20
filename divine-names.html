@@ -12,22 +12,166 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 
 [hidden]{display:none!important}.halachic-day{font-size:.92rem;color:#d8bf89;margin-top:8px}.name-status{font-size:.78rem;color:#cab789;line-height:1.55}.hour-details{border-top:1px solid #aa91582e;margin-top:23px;padding-top:20px}.cosmic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cosmic-box{border:1px solid #aa915835;background:#172439;border-radius:13px;padding:14px 6px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center}.cosmic-label{font-size:.75rem;color:#aab5c5;display:block;margin-bottom:8px}.planet-symbol{font-size:2.6rem;line-height:1.04;color:#eed398}.hebrew-medium{font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.7rem;color:#e8c77f;direction:rtl;unicode-bidi:isolate;margin:6px 0}.cosmic-name{font-size:1.07rem;font-weight:600}.sgula{margin:18px 0;text-align:center;padding:15px 13px;background:#172439;border-radius:13px}.sgula h2{color:#d8bf89;font-size:1rem;margin:0 0 11px;font-weight:500}.sgula p{font-size:.94rem;line-height:1.65;margin:10px 0 0;color:#eae5da}.sgula .original{font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.25rem;color:#dfc898;direction:rtl;unicode-bidi:isolate}.more{border:1px solid #aa915835;border-radius:12px;padding:12px;text-align:left}.more summary{cursor:pointer;color:#d8bf89;text-align:center;font-size:.9rem}.more dl{margin:12px 0 0}.detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid #ffffff0f}.detail-row dt{font-size:.8rem;color:#aab5c5;flex:0 0 42%}.detail-row dd{margin:0;text-align:right;font-size:.94rem;overflow-wrap:anywhere;unicode-bidi:plaintext}.source{font-size:.75rem;color:#aab5c5;margin-top:12px;line-height:1.5}.facts .fact-label{white-space:nowrap}body{align-items:flex-start}main{padding-top:10px;padding-bottom:24px}@media(max-width:360px){.cosmic-box{padding:10px 5px}.detail-row{gap:7px}.detail-row dt{flex-basis:40%}}
+
+/* Синхронный с таблицей циферблат и визуальная карта соответствий */
+.time-layout{
+  --clock-accent:#e4c57c;--clock-tint:rgba(222,181,92,.23);
+  display:grid;grid-template-columns:minmax(0,218px) minmax(0,1fr);
+  align-items:center;gap:22px;text-align:left;padding:4px 5px 14px;
+}
+.time-layout[data-phase="night"]{--clock-accent:#a5c5ee;--clock-tint:rgba(118,156,214,.25)}
+  .hal-clock-face {
+    --hour-start: 0deg;
+    --hour-end: 30deg;
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 248px;
+    justify-self: center;
+    border-radius: 50%;
+    border: 1px solid var(--clock-accent);
+    background: conic-gradient(from 0deg, #171b23 0deg var(--hour-start),
+      var(--clock-tint) var(--hour-start) var(--hour-end),
+      #171b23 var(--hour-end) 360deg);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.4), 0 5px 25px rgba(0,0,0,.24);
+  }
+  .hal-clock-inner {
+    position: absolute;
+    inset: 23%;
+    border: 1px solid rgba(220,205,170,.15);
+    border-radius: 50%;
+    background: radial-gradient(circle, #141b25, #10151c);
+  }
+  .hal-clock-tick {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hal-clock-tick::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - .5px);
+    top: 3%;
+    width: 1px;
+    height: 7%;
+    background: var(--clock-accent);
+    opacity: .48;
+  }
+  .hal-clock-number {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 12%;
+    aspect-ratio: 1;
+    color: #b4b3b0;
+    font: 500 15px/1 'Inter', sans-serif;
+    border-radius: 50%;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hal-clock-number.active {
+    color: #10151c;
+    background: var(--clock-accent);
+    font-weight: 600;
+    box-shadow: 0 0 13px var(--clock-tint);
+  }
+  .hal-clock-hand {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: rotate(0deg);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hal-clock-hand::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1.5px);
+    top: 12%;
+    height: 39%;
+    width: 3px;
+    background: linear-gradient(var(--clock-accent), #e8e4d8);
+    border-radius: 3px;
+    box-shadow: 0 0 8px var(--clock-tint);
+  }
+  .hal-clock-pin {
+    position: absolute;
+    inset: 47.8%;
+    border-radius: 50%;
+    background: var(--clock-accent);
+    border: 2px solid #15191f;
+    z-index: 3;
+  }
+
+.hal-clock-face{max-width:218px;background:conic-gradient(from 0deg,#17263b 0deg var(--hour-start),var(--clock-tint) var(--hour-start) var(--hour-end),#17263b var(--hour-end) 360deg)}
+.hal-clock-inner{background:radial-gradient(circle,#172438,#101b2c)}
+.hal-clock-number{font:500 14px/1 system-ui,sans-serif;color:#c1cada}
+.hal-clock-hand::after{background:linear-gradient(var(--clock-accent),#e8e4d8)}
+.time-data{min-width:0}.time-data .clock{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.12;color:var(--clock-accent);margin:7px 0}
+.time-data .hour{color:var(--clock-accent);font-weight:600;line-height:1.45;margin:4px 0 11px}
+.time-data .interval{font-size:.92rem;line-height:1.4}.time-data .fill{background:var(--clock-accent)}
+.time-data .countdown{line-height:1.5}.time-basis{font-size:.72rem;color:#aab5c5;line-height:1.4;margin-top:8px}
+.name-area{margin-top:7px}.facts{margin-top:12px}
+.more{padding:0;border:0;text-align:left;margin-top:25px}
+.more-title{font-family:Georgia,serif;font-size:1.35rem;line-height:1.3;font-weight:400;margin:0 0 14px;color:#eddfbd;text-align:center}
+.correspondence-group{margin:18px 0 0}
+.correspondence-heading{font-size:.7rem;letter-spacing:.085em;text-transform:uppercase;color:#acb9cc;font-weight:600;margin:0 0 9px;display:flex;align-items:center;gap:10px}
+.correspondence-heading::after{content:"";height:1px;background:#a48b553c;flex:1}
+.correspondence-grid{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.correspondence-grid .detail-row{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border:1px solid #aa91583d;border-radius:12px;background:linear-gradient(145deg,#192940,#132136);padding:14px 9px;min-width:0;text-align:center;min-height:84px}
+.correspondence-grid dt{display:block;color:#aab9ca;font-size:.73rem;font-weight:500;line-height:1.35;flex:none}
+.correspondence-grid dd{font-size:1.14rem;color:#f0dfb8;margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.35;font-weight:600}
+.correspondence-grid .hebrew-value{display:block;font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.53rem;line-height:1.3;color:#f0d398;direction:rtl;unicode-bidi:isolate;font-weight:400}
+.correspondence-grid .ru-value{display:block;line-height:1.3;color:#e8e4d8;font-size:.98rem;font-weight:550;margin-top:3px}
+.correspondence-grid .detail-supplement{display:block;font-size:.83rem;color:#b9c5d6;font-weight:400;margin-top:4px}
+.correspondence-grid .symbol-line{display:flex;justify-content:center;align-items:center;gap:7px}
+.zodiac-symbol{color:#e4c57c;font-size:1.6rem;line-height:1.1;font-weight:400}
+.color-swatches{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.color-swatches span{width:20px;height:20px;border:1px solid #ffffff50;border-radius:50%;box-shadow:0 0 0 2px #0e1929}
+.letter-value{font-family:"Noto Serif Hebrew","Times New Roman",serif!important;direction:rtl;unicode-bidi:isolate;font-size:1.8rem!important;font-weight:400!important}
+.correspondence-grid .detail-row.permutation{background:linear-gradient(145deg,#1b2b42,#142235)}
+.permutation dd{font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.48rem;direction:rtl;unicode-bidi:isolate;font-weight:400;color:#eed398}
+.correspondence-grid .combination-card{grid-column:1/-1}
+.inside-card{border:1px solid #aa91584d;border-radius:12px;background:#111e30;margin-top:10px;padding:14px 10px}
+.inside-title{font-weight:500;text-align:center;color:#c8b487;font-size:.87rem;margin:0 0 12px}
+.inside-names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;direction:rtl}
+.inside-name{border:1px solid #aa915831;border-radius:7px;background:#1a293e;padding:8px 2px;font-family:"Noto Serif Hebrew","Times New Roman",serif;color:#f1d89e;text-align:center;font-size:1.4rem;line-height:1.3;white-space:nowrap;unicode-bidi:isolate}
+.inside-fallback{color:#eed398;font-family:"Noto Serif Hebrew","Times New Roman",serif;font-size:1.3rem;line-height:1.6;text-align:center;direction:rtl}
+@media(max-width:520px){.time-layout{grid-template-columns:1fr;gap:14px;text-align:center;padding:0 0 14px}.hal-clock-face{max-width:200px}.time-data{width:100%;max-width:290px;justify-self:center}.inside-names{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:360px){.correspondence-grid{gap:7px}.correspondence-grid .detail-row{padding:12px 5px}.inside-names{grid-template-columns:repeat(4,minmax(0,1fr))}.inside-name{font-size:1.3rem}.inside-card{padding:12px 7px}}
+
 </style>
 </head>
 <body>
 <main>
 <header><div class="brand">Бейт Шимшон · Саратов</div><h1>72 Имени</h1><div class="date" id="date">Загрузка даты…</div><div class="date" id="local"></div><div class="halachic-day" id="halachicDay"></div></header>
 <section class="panel" aria-label="Текущее алахическое время">
-<div class="eyebrow" id="clockLabel">Алахическое время</div>
-<div class="clock" id="clock">—</div><div class="hour" id="hour"></div>
+<div class="time-layout" id="hal-clock" data-phase="day">
+<div class="hal-clock-face" id="hal-clock-face" role="img" aria-label="Циферблат алахических часов"><div class="hal-clock-inner"></div><div class="hal-clock-hand" id="hal-clock-hand" hidden></div><div class="hal-clock-pin"></div></div>
+<div class="time-data"><div class="eyebrow" id="clockLabel">Алахическое время</div>
+<div class="clock" id="clock">—</div><div class="hour" id="hour"></div><div class="interval" id="interval"></div><div class="track" id="track" role="progressbar" aria-label="Доля текущего алахического часа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="fill" id="fill"></div></div><div class="countdown" id="countdown"></div><div class="time-basis" id="timeBasis"></div></div></div>
 <div class="name-area"><div id="name" class="name" lang="he" dir="rtl"></div><div id="ordinal" class="ordinal"></div><div id="nameStatus" class="name-status"></div><div id="notice" class="notice" role="status">Загрузка данных…</div></div>
-<div class="interval" id="interval"></div><div class="track" id="track" role="progressbar" aria-label="Доля текущего алахического часа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="fill" id="fill"></div></div><div class="countdown" id="countdown"></div>
+
 <div class="facts"><div><small id="startLabel" class="fact-label">Восход · нец</small><strong id="rise">—</strong></div><div><small>Длина часа</small><strong id="length">—</strong></div><div><small id="endLabel" class="fact-label">Заход · шкия</small><strong id="set">—</strong></div></div>
 <section class="hour-details" id="hourDetails" hidden aria-label="Соответствия часа">
 <div class="cosmic"><div class="cosmic-box"><span class="cosmic-label">Планета часа</span><div class="planet-symbol" id="planetSymbol"></div><div class="hebrew-medium" id="planetHeb" lang="he"></div><div class="cosmic-name" id="planet"></div></div><div class="cosmic-box"><span class="cosmic-label">Ангел часа</span><div class="hebrew-medium" id="angelHeb" lang="he"></div><div class="cosmic-name" id="angel"></div></div></div>
 <div class="sgula"><h2>Сгула текущего часа</h2><p class="original" id="sgulaHeb" lang="he"></p><p id="sgula"></p></div>
-<details class="more"><summary>Другие соответствия часа</summary><dl><div class="detail-row" id="colorRow" hidden><dt>Цвет</dt><dd id="color"></dd></div><div class="detail-row" id="planetLetterRow" hidden><dt>Буква планеты</dt><dd id="planetLetter"></dd></div><div class="detail-row" id="monthRow" hidden><dt>Месяц · буква</dt><dd id="month"></dd></div><div class="detail-row" id="zodiacRow" hidden><dt>Мазаль</dt><dd id="zodiac"></dd></div><div class="detail-row" id="sefirahRow" hidden><dt>Сфира</dt><dd id="sefirah"></dd></div><div class="detail-row" id="tribeRow" hidden><dt>Колено</dt><dd id="tribe"></dd></div><div class="detail-row" id="stoneRow" hidden><dt>Камень</dt><dd id="stone"></dd></div><div class="detail-row" id="anaRow" hidden><dt>Цируф — Ана бе-коах</dt><dd id="ana"></dd></div><div class="detail-row" id="amshRow" hidden><dt>Цируф — אמ״ש</dt><dd id="amsh"></dd></div><div class="detail-row" id="threeRow" hidden><dt>Цируф (3 буквы)</dt><dd id="three"></dd></div><div class="detail-row" id="fourRow" hidden><dt>Цируф (4 буквы)</dt><dd id="four"></dd></div><div class="detail-row" id="aspectRow" hidden><dt>Бхина часа</dt><dd id="aspect"></dd></div><div class="detail-row" id="combinationRow" hidden><dt>Цируф Имен</dt><dd id="combination"></dd></div><div class="detail-row" id="insideRow" hidden><dt>12 Имён внутри часа</dt><dd id="inside"></dd></div></dl></details><div class="source" id="source"></div></section></section>
-<div class="foot">Алахический день в этой таблице начинается с захода солнца. Ночь (от захода до восхода) и день (от восхода до захода) делятся каждый на 12 алахических часов. Расчётные соответствия отмечены отдельно.</div>
+<section class="more" aria-labelledby="moreTitle"><h2 class="more-title" id="moreTitle">Другие соответствия часа</h2>
+<div class="correspondence-group"><h3 class="correspondence-heading">Календарные и планетарные</h3><dl class="correspondence-grid">
+<div class="detail-row" id="monthRow" hidden><dt>Месяц</dt><dd><span class="hebrew-value" id="monthHeb" lang="he" dir="rtl"></span><span class="ru-value" id="month"></span><span class="detail-supplement" id="monthSuffix"></span></dd></div><div class="detail-row" id="zodiacRow" hidden><dt>Мазаль</dt><dd><div class="symbol-line"><span class="zodiac-symbol" id="zodiacSymbol" aria-hidden="true"></span><span class="hebrew-value" id="zodiacHeb" lang="he" dir="rtl"></span></div><span class="ru-value" id="zodiac"></span></dd></div>
+<div class="detail-row" id="colorRow" hidden><dt>Цвет</dt><dd><span class="color-swatches" id="colorSwatches" aria-hidden="true"></span><span class="ru-value" id="color"></span></dd></div>
+<div class="detail-row" id="planetLetterRow" hidden><dt>Буква планеты</dt><dd class="letter-value" id="planetLetter" lang="he" dir="rtl"></dd></div>
+</dl></div>
+<div class="correspondence-group"><h3 class="correspondence-heading">Духовные соответствия</h3><dl class="correspondence-grid">
+<div class="detail-row" id="sefirahRow" hidden><dt>Сфира</dt><dd><span class="hebrew-value" id="sefirahHeb" lang="he" dir="rtl"></span><span class="ru-value" id="sefirah"></span></dd></div><div class="detail-row permutation" id="aspectRow" hidden><dt>Бхина часа</dt><dd id="aspect" lang="he" dir="rtl"></dd></div><div class="detail-row" id="tribeRow" hidden><dt>Колено</dt><dd><span class="hebrew-value" id="tribeHeb" lang="he" dir="rtl"></span><span class="ru-value" id="tribe"></span></dd></div><div class="detail-row" id="stoneRow" hidden><dt>Камень</dt><dd><span class="hebrew-value" id="stoneHeb" lang="he" dir="rtl"></span><span class="ru-value" id="stone"></span></dd></div>
+</dl></div>
+<div class="correspondence-group"><h3 class="correspondence-heading">Буквенные сочетания</h3><dl class="correspondence-grid">
+<div class="detail-row permutation" id="anaRow" hidden><dt>Цируф — Ана бе-коах</dt><dd id="ana" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="amshRow" hidden><dt>Цируф — אמ״ש</dt><dd id="amsh" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="threeRow" hidden><dt>Цируф (3 буквы)</dt><dd id="three" lang="he" dir="rtl"></dd></div><div class="detail-row permutation" id="fourRow" hidden><dt>Цируф (4 буквы)</dt><dd id="four" lang="he" dir="rtl"></dd></div><div class="detail-row permutation combination-card" id="combinationRow" hidden><dt>Цируф Имен</dt><dd id="combination" lang="he" dir="rtl"></dd></div>
+</dl>
+<div class="inside-card" id="insideRow" hidden><h3 class="inside-title">12 Имён внутри часа</h3><div id="inside" lang="he" dir="rtl"></div></div></div></section><div class="source" id="source"></div></section></section>
+<div class="foot">Алахический день в этой таблице начинается с захода солнца. Ночь (от захода до восхода) и день (от восхода до захода) делятся каждый на 12 алахических часов. Расчётные соответствия и приблизительные астрономические границы отмечены отдельно.</div>
 <div class="status" id="status" role="status"></div><button class="refresh" id="refresh" type="button">Обновить данные</button>
 </main>
 <script>
@@ -50,18 +194,76 @@ function timeSeconds(c){if(!c)return NaN;for(const x of [c.f,c.v]){if(x==null||x
 function hms(s){s=Math.max(0,Math.round(s));return pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);}
 function clockHms(s){return hms(((Math.round(s)%86400)+86400)%86400);}
 function duration(s){s=Math.max(0,Math.round(s));return (s>=3600?Math.floor(s/3600)+" ч ":"")+Math.floor(s/60)%60+" мин "+pad(s%60)+" с";}
+const CLOCK_LAT=51.54048,CLOCK_LON=45.99010,CLOCK_UTC_OFFSET=4,CLOCK_DAY=86400000;
+const calculatedSolar=new Map();
+function clockSolarAltitude(time) {
+  const rad = Math.PI / 180;
+  const norm = n => ((n % 360) + 360) % 360;
+  const t = (time / CLOCK_DAY + 2440587.5 - 2451545) / 36525;
+  const L = norm(280.46646 + t * (36000.76983 + t * 0.0003032));
+  const M = norm(357.52911 + t * (35999.05029 - 0.0001537 * t));
+  const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+  const c = Math.sin(M * rad) * (1.914602 - t * (0.004817 + 0.000014 * t)) +
+    Math.sin(2 * M * rad) * (0.019993 - 0.000101 * t) + Math.sin(3 * M * rad) * 0.000289;
+  const omega = 125.04 - 1934.136 * t;
+  const lambda = (L + c - 0.00569 - 0.00478 * Math.sin(omega * rad)) * rad;
+  const epsilon0 = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60;
+  const epsilon = (epsilon0 + 0.00256 * Math.cos(omega * rad)) * rad;
+  const decl = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
+  const y = Math.tan(epsilon / 2) ** 2;
+  const eq = 4 / rad * (y * Math.sin(2 * L * rad) - 2 * e * Math.sin(M * rad) +
+    4 * e * y * Math.sin(M * rad) * Math.cos(2 * L * rad) -
+    0.5 * y * y * Math.sin(4 * L * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+  const utcMinutes = ((time % CLOCK_DAY + CLOCK_DAY) % CLOCK_DAY) / 60000;
+  const hourAngle = ((((utcMinutes + eq + 4 * CLOCK_LON) % 1440 + 1440) % 1440) / 4 - 180) * rad;
+  const lat = CLOCK_LAT * rad;
+  return Math.asin(Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(hourAngle)) / rad;
+}
+
+function clockCalculatedBounds(day) {
+  if (calculatedSolar.has(day)) return calculatedSolar.get(day);
+  const localMidnightUTC = day - CLOCK_UTC_OFFSET * 3600000;
+  const horizon = -0.833333;
+  const cross = (lo, hi, rising) => {
+    const a = clockSolarAltitude(lo), b = clockSolarAltitude(hi);
+    if (rising ? !(a < horizon && b > horizon) : !(a > horizon && b < horizon)) return null;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if ((clockSolarAltitude(mid) >= horizon) === rising) hi = mid;
+      else lo = mid;
+    }
+    return Math.round((lo + hi) / 2 + CLOCK_UTC_OFFSET * 3600000);
+  };
+  const middle = localMidnightUTC + 12 * 3600000;
+  const bounds = {
+    rise: cross(localMidnightUTC, middle, true),
+    set: cross(middle, localMidnightUTC + CLOCK_DAY, false),
+    source: 'calculated'
+  };
+  calculatedSolar.set(day, bounds);
+  return bounds;
+}
+
+
+function boundsFor(serial,zmanim){
+ const z=zmanim.get(dateFromSerial(serial).key);
+ if(z&&Number.isFinite(z.rise)&&Number.isFinite(z.set)&&z.set>z.rise)return {...z,approximate:false};
+ const day=serial*CLOCK_DAY,b=clockCalculatedBounds(day);
+ if(b.rise==null||b.set==null||b.set<=b.rise)return null;
+ return {rise:(b.rise-day)/1000,set:(b.set-day)/1000,approximate:true};
+}
 function position(p,zmanim){
- const z=zmanim.get(p.key);if(!z)return {state:"missing",reason:"Нет зманим на текущую дату."};
- let start,end,period,halachic=dateFromSerial(p.serial);
- if(p.seconds<z.rise){const previous=zmanim.get(dateFromSerial(p.serial-1).key);if(!previous)return {state:"missing",reason:"Нет времени захода солнца за предыдущую дату."};start=previous.set-86400;end=z.rise;period="Ночь";}
- else if(p.seconds>=z.set){halachic=dateFromSerial(p.serial+1);const next=zmanim.get(halachic.key);if(!next)return {state:"missing",reason:"Нет времени восхода солнца на следующую дату."};start=z.set;end=next.rise+86400;period="Ночь";}
+ const z=boundsFor(p.serial,zmanim);if(!z)return {state:"missing",reason:"Нет зманим на текущую дату."};
+ let start,end,period,halachic=dateFromSerial(p.serial),approximate=z.approximate;
+ if(p.seconds<z.rise){const previous=boundsFor(p.serial-1,zmanim);if(!previous)return {state:"missing",reason:"Нет времени захода солнца за предыдущую дату."};start=previous.set-86400;end=z.rise;period="Ночь";approximate||=previous.approximate;}
+ else if(p.seconds>=z.set){halachic=dateFromSerial(p.serial+1);const next=boundsFor(p.serial+1,zmanim);if(!next)return {state:"missing",reason:"Нет времени восхода солнца на следующую дату."};start=z.set;end=next.rise+86400;period="Ночь";approximate||=next.approximate;}
  else {start=z.rise;end=z.set;period="День";}
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||p.seconds<start||p.seconds>=end)return {state:"missing",reason:"Некорректные границы периода."};
  const length=(end-start)/12;
  const elapsed=(p.seconds-start)/length;
  const i=Math.min(11,Math.floor(elapsed+1e-10));
  const rowIndex=halachic.day*24+(period==="День"?12:0)+i+1;
- return {state:"active",period,halachic,periodStart:start,periodEnd:end,length,hour:i+1,rowIndex,elapsed,start:start+i*length,end:start+(i+1)*length,progress:Math.max(0,Math.min(1,elapsed-i))};
+ return {state:"active",period,halachic,approximate,periodStart:start,periodEnd:end,length,hour:i+1,rowIndex,elapsed,start:start+i*length,end:start+(i+1)*length,progress:Math.max(0,Math.min(1,elapsed-i))};
 }
 async function sheet(name,range,headers){
  const q=new URLSearchParams({tqx:"out:json",sheet:name,range,headers:String(headers)});
@@ -96,9 +298,52 @@ async function load(){
 function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value;}
 function bilingual(ru,he){return [ru,he].filter(Boolean).join(" · ");}
 function setField(id,value){$(id+"Row").hidden=!value;setText(id,value||"");}
+
+function setBilingualField(id,ru,he,suffix=""){
+ $(id+"Row").hidden=!(ru||he||suffix);
+ setText(id,ru||"");setText(id+"Heb",he||"");$(id+"Heb").hidden=!he;
+ if($(id+"Suffix")){setText(id+"Suffix",suffix||"");$(id+"Suffix").hidden=!suffix;}
+}
+const ZODIAC_SYMBOLS={"Овен":"♈","Телец":"♉","Близнецы":"♊","Рак":"♋","Лев":"♌","Дева":"♍","Весы":"♎","Скорпион":"♏","Стрелец":"♐","Козерог":"♑","Водолей":"♒","Рыбы":"♓"};
+const HOUR_COLORS={"белый":"#f4f1e8","красный":"#ce494b","чёрный":"#15161b","голубой":"#7bc6ee","зелёный":"#57ac79"};
+function renderSwatches(value){
+ const el=$("colorSwatches");if(el.dataset.value===value)return;el.dataset.value=value;
+ const colors=value.toLowerCase().split(/\s+и\s+/).map(v=>HOUR_COLORS[v]).filter(Boolean);
+ el.replaceChildren(...colors.map(color=>{const span=document.createElement("span");span.style.backgroundColor=color;return span;}));
+}
+function setInside(value){
+ const el=$("inside");$("insideRow").hidden=!value;
+ if(el.dataset.value===value)return;el.dataset.value=value;
+ const names=value.trim().split(/\s+/);
+ const valid=names.length===12&&names.every(validName);
+ el.className=valid?"inside-names":"inside-fallback";
+ if(valid){el.replaceChildren(...names.map(name=>{const span=document.createElement("span");span.className="inside-name";span.textContent=name;return span;}));}
+ else{el.textContent=value;}
+}
+function initClock(){
+ const face=$("hal-clock-face");
+ for(let i=0;i<12;i++){
+  const tick=document.createElement("span");tick.className="hal-clock-tick";tick.style.transform="rotate("+(i*30)+"deg)";tick.setAttribute("aria-hidden","true");face.append(tick);
+  const number=document.createElement("span");number.className="hal-clock-number";number.textContent=String(i+1);number.dataset.hour=String(i+1);number.setAttribute("aria-hidden","true");
+  const rad=(i*30+15)*Math.PI/180;number.style.top=(50-34*Math.cos(rad))+"%";number.style.left=(50+34*Math.sin(rad))+"%";face.append(number);
+ }
+}
+function renderDial(a){
+ const active=a.state==="active",dial=$("hal-clock"),face=$("hal-clock-face"),hand=$("hal-clock-hand");
+ dial.dataset.phase=a.period==="Ночь"?"night":"day";
+ face.style.setProperty("--hour-start",active?((a.hour-1)*30)+"deg":"0deg");
+ face.style.setProperty("--hour-end",active?(a.hour*30)+"deg":"0deg");
+ hand.hidden=!active;
+ if(active)hand.style.transform="rotate("+(a.elapsed*30)+"deg)";
+ for(const n of face.querySelectorAll(".hal-clock-number"))n.classList.toggle("active",active&&Number(n.dataset.hour)===a.hour);
+ face.setAttribute("aria-label",active?a.hour+"-й "+(a.period==="Ночь"?"ночной":"дневной")+" алахический час":"Алахическое время недоступно");
+ setText("timeBasis",active?(a.approximate?"Приблизительный астрономический расчёт":"По таблице зманим"):"");
+}
+
 function render(){
  const now=new Date(),p=localParts(now),a=position(p,zmanim),active=a.state==="active",r=active?hours.get(a.rowIndex):null;
  const z=zmanim.get(p.key),hz=active?zmanim.get(a.halachic.key):null;
+ renderDial(a);
  setText("date",dayFmt.format(now));setText("local","Саратов · "+clockHms(p.seconds));
  setText("halachicDay",active?"Алахический день: "+DAYS[a.halachic.day]+(hz?.heb?" · "+hz.heb:""):"");
  setText("clockLabel",active?"Алахическое время "+(a.period==="Ночь"?"от захода":"от восхода"):"Алахическое время");
@@ -123,15 +368,17 @@ function render(){
  const sgHeb=r?.sgulaHeb==="///"?"":r?.sgulaHeb||"";
  setText("sgulaHeb",sgHeb);$("sgulaHeb").hidden=!sgHeb;
  setText("sgula",r?.sgula||(a.period==="Ночь"?"Ночная сгула в имеющихся страницах не указана.":"Сгула в источнике не указана."));
- setField("color",r?.color||"");setField("planetLetter",r?.planetLetter||"");setField("month",r?bilingual(r.month,r.monthHeb)+(r.monthLetter?" · "+r.monthLetter:""):"");
- setField("zodiac",r?bilingual(r.zodiac,r.zodiacHeb):"");setField("sefirah",r?bilingual(r.sefirah,r.sefirahHeb):"");setField("tribe",r?bilingual(r.tribe,r.tribeHeb):"");
- setField("stone",r?bilingual(r.stone,r.stoneHeb):"");setField("ana",r?.ana||"");setField("amsh",r?.amsh||"");setField("three",r?.three||"");setField("four",r?.four||"");setField("aspect",r?.aspect||"");setField("combination",r?.combination||"");setField("inside",r?.inside||"");
+ setField("color",r?.color||"");renderSwatches(r?.color||"");setField("planetLetter",r?.planetLetter||"");
+ setBilingualField("month",r?.month,r?.monthHeb,r?.monthLetter?"Буква: "+r.monthLetter:"");
+ setBilingualField("zodiac",r?.zodiac,r?.zodiacHeb);setText("zodiacSymbol",ZODIAC_SYMBOLS[r?.zodiac]||"");
+ setBilingualField("sefirah",r?.sefirah,r?.sefirahHeb);setBilingualField("tribe",r?.tribe,r?.tribeHeb);setBilingualField("stone",r?.stone,r?.stoneHeb);
+ setField("ana",r?.ana||"");setField("amsh",r?.amsh||"");setField("three",r?.three||"");setField("four",r?.four||"");setField("aspect",r?.aspect||"");setField("combination",r?.combination||"");setInside(r?.inside||"");
  setText("source",r?.page?"מדרש הכוכבים · стр. "+r.page:"מדרש הכוכבים");
  setText("status",loading?"Обновление данных Google Sheets…":lastLoad?(error?error+" Показаны последние полученные данные.":"Google Sheets · обновлено "+clockHms(localParts(new Date(lastLoad)).seconds)): (error?error+" ":"")+"Резервная копия данных от "+SNAPSHOT_DATE);
 }
 $("refresh").addEventListener("click",load);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();if(Date.now()-lastLoad>60000)load();}});
-setInterval(render,1000);setInterval(load,300000);render();load();
+initClock();setInterval(render,1000);setInterval(load,300000);render();load();
 
 </script>
 </body>
