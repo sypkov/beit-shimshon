@@ -1,4 +1,4 @@
-const CACHE = 'beit-shimshon-v1';
+const CACHE = 'beit-shimshon-v2';
 const ASSETS = [
   '/beit-shimshon/',
   '/beit-shimshon/index.html',
@@ -7,7 +7,14 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith('beit-shimshon-') && key !== CACHE)
+    .map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
