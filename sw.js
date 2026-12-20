@@ -1,4 +1,4 @@
-const CACHE = 'beit-shimshon-v2';
+const CACHE = 'beit-shimshon-v3';
 const ASSETS = [
   '/beit-shimshon/',
   '/beit-shimshon/index.html',
