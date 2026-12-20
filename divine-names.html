@@ -107,8 +107,8 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 
 .hal-clock-face{max-width:218px;background:conic-gradient(from 0deg,#17263b 0deg var(--hour-start),var(--clock-tint) var(--hour-start) var(--hour-end),#17263b var(--hour-end) 360deg)}
 .hal-clock-inner{background:radial-gradient(circle,#172438,#101b2c)}
-.hal-clock-number{font:500 14px/1 system-ui,sans-serif;color:#c1cada}
-.hal-clock-hand::after{background:linear-gradient(var(--clock-accent),#e8e4d8)}
+.hal-clock-number{font:500 14px/1 system-ui,sans-serif;color:#c1cada;z-index:3}
+.hal-clock-hand::after{top:21%;height:30%;background:linear-gradient(var(--clock-accent),#e8e4d8)}
 .time-data{min-width:0}.time-data .clock{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.12;color:var(--clock-accent);margin:7px 0}
 .time-data .hour{color:var(--clock-accent);font-weight:600;line-height:1.45;margin:4px 0 11px}
 .time-data .interval{font-size:.92rem;line-height:1.4}.time-data .fill{background:var(--clock-accent)}
