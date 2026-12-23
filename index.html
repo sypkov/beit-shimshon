@@ -516,6 +516,27 @@ const SPREADSHEET_ID = '1OdL5dt4clO7dwMnTPfArrlmX7TuagNneSY5mKKYfRDo';
 const DATA_TAB = 'data_tab';
 const ZMANIM_TAB = 'zmanim';
 const TANAKH_TAB = 'Tanakh';
+const YOR_TAB = 'yor';
+const DAY_DESCRIPTIONS_SNAPSHOT = ["Весь день благоприятен.","Утро благоприятно, остальная часть дня — трудная.","Неблагоприятный день.","Весь день благоприятен.","Утро благоприятно. По другой версии — весь день благоприятен.","Весь день благоприятен. По другой версии — неблагоприятен.","Утро благоприятно, остальная часть дня — трудная.","Утро благоприятно.","Неблагоприятный день. По другой версии — весь день благоприятен.","Неблагоприятный день. По другой версии — весь день благоприятен.","Весь день благоприятен. По другой версии — до шестого часа. По ещё одной версии — утром.","Первые три утренних часа благоприятны. По другой версии — весь день благоприятен.","Неблагоприятный день.","Благоприятен для исцеления. По другой версии — утром.","Трудный день.","Утро благоприятно. По другой версии — благоприятен для любых дел, кроме написания камей.","Вечер благоприятен. По другой версии — весь день трудный.","«Шоршей а-Шемот» не описывает этот день. Возможно, он имеет те же характеристики, что и 17-й день: вечер благоприятен. По другой версии — весь день трудный.","Неблагоприятный день.","Неблагоприятный день.","Утро благоприятно. По другой версии — неблагоприятный день.","Утро благоприятно. По другой версии — весь день благоприятен.","Неблагоприятный день. По другой версии — трудный. Ещё одна версия указывает, что трудное только утро этого дня.","Утро благоприятно. По другой версии — весь день трудный. По ещё одной версии — ночь благоприятна для любых дел.","Весь день благоприятен. По другой версии — благоприятен для любых дел. По ещё одной версии — трудный день.","Утро неблагоприятно.","Утро благоприятно.","Благоприятен для любых дел, и ты преуспеешь.","Совершенно неблагоприятный день.","Пиши в течение всего дня, ибо он благоприятен, и ты преуспеешь. По другой версии — утром."];
+function hebrewMonthDay(text) {
+  const match = String(text ?? '').match(/^\s*(\d{1,2})(?=\s|$)/);
+  const day = match ? Number(match[1]) : 0;
+  return day >= 1 && day <= 30 ? day : 0;
+}
+function parseDayDescriptions(rows, cellValue) {
+  const result = new Map();
+  for (const row of rows) {
+    const n = Number(cellValue(row[0]));
+    const description = String(cellValue(row[1]) ?? '').trim();
+    if (Number.isInteger(n) && n >= 1 && n <= 30 && description) {
+      if (result.has(n)) throw new Error('Повтор дня в справочнике yor');
+      result.set(n, description);
+    }
+  }
+  if (result.size !== 30) throw new Error('Неполный справочник дней yor');
+  return result;
+}
+
 
 // --- data_tab columns ---
 const COL_DATE        = 0;
@@ -625,9 +646,12 @@ function mapRow(row) {
   });
 }
 
-async function fetchSheetRows(sheetName) {
-  const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-  const resp = await fetch(url);
+async function fetchSheetRows(sheetName, range = '', headers = undefined) {
+  const query = new URLSearchParams({tqx: 'out:json', sheet: sheetName});
+  if (range) query.set('range', range);
+  if (headers !== undefined) query.set('headers', String(headers));
+  const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?${query}`;
+  const resp = range ? await fetch(url, {cache: 'no-store'}) : await fetch(url);
   const text = await resp.text();
   const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/)[1]);
   return json.table.rows;
@@ -1024,11 +1048,16 @@ function buildZmanimHTML(zRow) {
     .join('');
 }
 
-function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
+function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow, dayDescriptions) {
   const dateStr    = cell(row, COL_DATE);
   const hebrewDate = cell(row, COL_HEBREW_DATE);
   const tehilim    = cell(row, COL_TEHILIM);
   const general    = cell(row, COL_GENERAL);
+  const dayNumber = hebrewMonthDay(hebrewDate);
+  const dayDescription = dayDescriptions.get(dayNumber) || '';
+  const dayTitle = 'День, согласно Шоршей а-Шемот';
+  // Используем дату, указанную в карточке ежедневного календаря.
+  const generalWithDay = [general, dayDescription ? '**' + dayTitle + '**\n\n' + dayDescription : ''].filter(Boolean).join('\n\n***\n\n');
   const yortsait   = cell(row, COL_YORTSAIT);
   const additional = cell(row, COL_ADDITIONAL);
   const shabbat    = cell(row, COL_SHABBAT);
@@ -1120,11 +1149,11 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow) {
   }
 
   // Общее
-  if (general) {
+  if (generalWithDay) {
     html += `
       <div class="section">
-        <div class="section-label"><span>📜</span> Общее</div>
-        <div class="section-text rich-text">${renderText(general)}</div>
+        <div class="section-label"><span>📜</span> ${general ? 'Общее' : 'Сгула дня'}</div>
+        <div class="section-text rich-text">${renderText(generalWithDay)}</div>
       </div>`;
   }
 
@@ -1284,7 +1313,15 @@ async function loadData() {
       // Лист Tanakh необязателен — при ошибке просто не показываем разделы
     }
 
-    card.innerHTML = buildCard(found, nearest, zmanimRow, tanakhRow);
+    // Справочник без строки заголовков: F — день, G — описание.
+    let dayDescriptions = new Map(DAY_DESCRIPTIONS_SNAPSHOT.map((s,i) => [i+1,s]));
+    try {
+      const yRows = await fetchSheetRows(YOR_TAB, 'F1:G30', 0);
+      dayDescriptions = parseDayDescriptions(yRows.map(r => r.c || []), c => c?.v ?? c?.f ?? '');
+    } catch (e) {
+      // При недоступности таблицы сохраняем утверждённую резервную версию.
+    }
+    card.innerHTML = buildCard(found, nearest, zmanimRow, tanakhRow, dayDescriptions);
     startHalachicClock();
 
     requestAnimationFrame(() => {
