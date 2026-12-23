@@ -183,6 +183,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <div class="inside-card" id="insideRow" hidden><h3 class="inside-title">12 Имён внутри часа</h3><div id="inside" lang="he" dir="rtl"></div></div></div></section><div class="source" id="source"></div></section></section>
 <div class="foot">Алахический день в этой таблице начинается с захода солнца. Ночь (от захода до восхода) и день (от восхода до захода) делятся каждый на 12 алахических часов. Время указано для выбранного города. Восход и заход в других городах рассчитываются ориентировочно для стандартного горизонта; местный рельеф и высота наблюдателя не учитываются. Расчётные соответствия отмечаются отдельно.</div>
 <div class="status" id="status" role="status"></div><button class="refresh" id="refresh" type="button">Обновить данные</button>
+<p style="font-size:12px;opacity:.72;margin:12px 0 0;text-align:center">Для статистики учитываются просмотры и выбор города без идентификаторов браузера и сессии.</p>
 </main>
 <script>
 "use strict";
@@ -483,6 +484,6 @@ initCitySelect();initClock();setInterval(render,1000);setInterval(load,300000);r
 
 </script>
 <script src="analytics-config.js"></script>
-<script src="analytics-collector.js"></script>
+<script src="analytics-collector.js?v=2"></script>
 </body>
 </html>

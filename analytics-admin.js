@@ -22,7 +22,7 @@
     $('dashboard').hidden = true; $('logout').hidden = true; $('login').hidden = false;
     $('loginError').textContent = message;
     for (const id of ['dailyRows','cityRows','journalRows','chart']) $(id).replaceChildren();
-    for (const id of ['views','visits','browsers','returning_browsers','manual_changes']) $(id).textContent = '—';
+    for (const id of ['views','selected_views','default_views','manual_changes']) $(id).textContent = '—';
   }
   async function refreshToken() {
     if (!session?.refresh_token) throw Object.assign(new Error('No session'),{status:401});
@@ -74,7 +74,8 @@
     td.colSpan=cols;td.className='empty';body.append(tr);
   }
   function renderSummary(data,period) {
-    for(const id of ['views','visits','browsers','returning_browsers','manual_changes']) $(id).textContent=fmt(data[id]);
+    for(const id of ['views','manual_changes']) $(id).textContent=fmt(data[id]);
+    for(const id of ['selected_views','default_views']) $(id).textContent=fmt((data.cities||[]).reduce((sum,c)=>sum+(Number(c[id])||0),0));
     $('chartPeriod').textContent=dateLabel(period.p_from)+' — '+dateLabel(period.p_to);
     const chart=$('chart'), days=$('dailyRows');
     chart.replaceChildren();days.replaceChildren();
@@ -83,22 +84,22 @@
     const tick=Math.max(1,Math.ceil(rows.length/9));
     rows.forEach((d,i)=>{
       const day=document.createElement('div');day.className='day';
-      day.title=dateLabel(d.day)+': просмотры '+fmt(d.views)+', браузеры '+fmt(d.browsers)+', выборы '+fmt(d.changes);
+      day.title=dateLabel(d.day)+': просмотры '+fmt(d.views)+', выборы '+fmt(d.changes);
       day.setAttribute('aria-label',day.title);
       for(const [key,cls] of [['views','bar'],['changes','bar changes']]){
         const bar=document.createElement('span');bar.className=cls;bar.style.height=(d[key]?Math.max(2,Number(d[key])/max*150):0)+'px';day.append(bar);
       }
       if(i%tick===0 || i===rows.length-1){const label=document.createElement('span');label.className='date-label';label.textContent=d.day.slice(8)+'.'+d.day.slice(5,7);day.append(label);}
       chart.append(day);
-      const tr=document.createElement('tr');cell(tr,dateLabel(d.day));cell(tr,fmt(d.views),true);cell(tr,fmt(d.browsers),true);cell(tr,fmt(d.changes),true);days.append(tr);
+      const tr=document.createElement('tr');cell(tr,dateLabel(d.day));cell(tr,fmt(d.views),true);cell(tr,fmt(d.changes),true);days.append(tr);
     });
     const cityRows=$('cityRows');cityRows.replaceChildren();
     const cities=data.cities||[], top=Math.max(1,...cities.map(x=>Number(x.manual_changes)||0));
-    if(!cities.length)empty(cityRows,6,'За выбранный период данных пока нет.');
+    if(!cities.length)empty(cityRows,5,'За выбранный период данных пока нет.');
     cities.forEach(c=>{
       const tr=document.createElement('tr'),td=cell(tr,c.city);td.className='city-name';
       if(c.manual_changes){const bar=document.createElement('span');bar.className='city-bar';bar.style.width=(c.manual_changes/top*100)+'%';td.append(bar);}
-      for(const key of ['manual_changes','choosing_browsers','selected_views','default_views','views'])cell(tr,fmt(c[key]),true);
+      for(const key of ['manual_changes','selected_views','default_views','views'])cell(tr,fmt(c[key]),true);
       cityRows.append(tr);
     });
   }
