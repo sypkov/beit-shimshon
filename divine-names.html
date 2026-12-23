@@ -167,6 +167,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <section class="hour-details" id="hourDetails" hidden aria-label="Соответствия часа">
 <div class="cosmic"><div class="cosmic-box"><span class="cosmic-label">Планета часа</span><div class="planet-symbol" id="planetSymbol"></div><div class="hebrew-medium" id="planetHeb" lang="he"></div><div class="cosmic-name" id="planet"></div></div><div class="cosmic-box"><span class="cosmic-label">Ангел часа</span><div class="hebrew-medium" id="angelHeb" lang="he"></div><div class="cosmic-name" id="angel"></div></div></div>
 <div class="sgula"><h2>Сгула текущего часа</h2><p class="original" id="sgulaHeb" lang="he"></p><p id="sgula"></p></div>
+<div class="sgula" id="dayDescriptionBox" hidden><h2>День, согласно Шоршей а-Шемот</h2><p id="dayDescription"></p></div>
 <section class="more" aria-labelledby="moreTitle"><h2 class="more-title" id="moreTitle">Другие соответствия часа</h2>
 <div class="correspondence-group"><h3 class="correspondence-heading">Календарные и планетарные</h3><dl class="correspondence-grid">
 <div class="detail-row" id="monthRow" hidden><dt>Месяц</dt><dd><span class="hebrew-value" id="monthHeb" lang="he" dir="rtl"></span><span class="ru-value" id="month"></span><span class="detail-supplement" id="monthSuffix"></span></dd></div><div class="detail-row" id="zodiacRow" hidden><dt>Мазаль</dt><dd><div class="symbol-line"><span class="zodiac-symbol" id="zodiacSymbol" aria-hidden="true"></span><span class="hebrew-value" id="zodiacHeb" lang="he" dir="rtl"></span></div><span class="ru-value" id="zodiac"></span></dd></div>
@@ -186,6 +187,26 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <script>
 "use strict";
 const ID="1OdL5dt4clO7dwMnTPfArrlmX7TuagNneSY5mKKYfRDo";
+const DAY_DESCRIPTIONS_SNAPSHOT = ["Весь день благоприятен.","Утро благоприятно, остальная часть дня — трудная.","Неблагоприятный день.","Весь день благоприятен.","Утро благоприятно. По другой версии — весь день благоприятен.","Весь день благоприятен. По другой версии — неблагоприятен.","Утро благоприятно, остальная часть дня — трудная.","Утро благоприятно.","Неблагоприятный день. По другой версии — весь день благоприятен.","Неблагоприятный день. По другой версии — весь день благоприятен.","Весь день благоприятен. По другой версии — до шестого часа. По ещё одной версии — утром.","Первые три утренних часа благоприятны. По другой версии — весь день благоприятен.","Неблагоприятный день.","Благоприятен для исцеления. По другой версии — утром.","Трудный день.","Утро благоприятно. По другой версии — благоприятен для любых дел, кроме написания камей.","Вечер благоприятен. По другой версии — весь день трудный.","«Шоршей а-Шемот» не описывает этот день. Возможно, он имеет те же характеристики, что и 17-й день: вечер благоприятен. По другой версии — весь день трудный.","Неблагоприятный день.","Неблагоприятный день.","Утро благоприятно. По другой версии — неблагоприятный день.","Утро благоприятно. По другой версии — весь день благоприятен.","Неблагоприятный день. По другой версии — трудный. Ещё одна версия указывает, что трудное только утро этого дня.","Утро благоприятно. По другой версии — весь день трудный. По ещё одной версии — ночь благоприятна для любых дел.","Весь день благоприятен. По другой версии — благоприятен для любых дел. По ещё одной версии — трудный день.","Утро неблагоприятно.","Утро благоприятно.","Благоприятен для любых дел, и ты преуспеешь.","Совершенно неблагоприятный день.","Пиши в течение всего дня, ибо он благоприятен, и ты преуспеешь. По другой версии — утром."];
+function hebrewMonthDay(text) {
+  const match = String(text ?? '').match(/^\s*(\d{1,2})(?=\s|$)/);
+  const day = match ? Number(match[1]) : 0;
+  return day >= 1 && day <= 30 ? day : 0;
+}
+function parseDayDescriptions(rows, cellValue) {
+  const result = new Map();
+  for (const row of rows) {
+    const n = Number(cellValue(row[0]));
+    const description = String(cellValue(row[1]) ?? '').trim();
+    if (Number.isInteger(n) && n >= 1 && n <= 30 && description) {
+      if (result.has(n)) throw new Error('Повтор дня в справочнике yor');
+      result.set(n, description);
+    }
+  }
+  if (result.size !== 30) throw new Error('Неполный справочник дней yor');
+  return result;
+}
+let dayDescriptions = new Map(DAY_DESCRIPTIONS_SNAPSHOT.map((s,i) => [i+1,s]));
 // Города из переданного списка; координаты центров и зоны IANA.
 const CITY_LIST=[["Алматы",43.2389,76.8897,"Asia/Almaty"],["Антверпен",51.2194,4.4025,"Europe/Brussels"],["Атланта",33.749,-84.388,"America/New_York"],["Афула",32.6091,35.2892,"Asia/Jerusalem"],["Ашдод",31.8044,34.6553,"Asia/Jerusalem"],["Балтимор",39.2904,-76.6122,"America/New_York"],["Берлин",52.52,13.405,"Europe/Berlin"],["Беэр-Шева",31.252,34.7915,"Asia/Jerusalem"],["Бней-Брак",32.0833,34.8333,"Asia/Jerusalem"],["Бруклин",40.6782,-73.9442,"America/New_York"],["Гуанчжоу",23.1291,113.2644,"Asia/Shanghai"],["Денвер",39.7392,-104.9903,"America/Denver"],["Днепр",48.4647,35.0462,"Europe/Kyiv"],["Дубай",25.2048,55.2708,"Asia/Dubai"],["Иерусалим",31.7683,35.2137,"Asia/Jerusalem"],["Кардифф",51.4816,-3.1791,"Europe/London"],["Кирьят-Моцкин",32.8371,35.0776,"Asia/Jerusalem"],["Кишинёв",47.0105,28.8638,"Europe/Chisinau"],["Краснодар",45.0355,38.9753,"Europe/Moscow"],["Лондон",51.5074,-0.1278,"Europe/London"],["Майами",25.7617,-80.1918,"America/New_York"],["Махачкала",42.9849,47.5047,"Europe/Moscow"],["Минск",53.9006,27.559,"Europe/Minsk"],["Москва",55.7558,37.6173,"Europe/Moscow"],["Натания",32.3215,34.8532,"Asia/Jerusalem"],["Ницца",43.7102,7.262,"Europe/Paris"],["Нови-Сад",45.2671,19.8335,"Europe/Belgrade"],["Нью-Йорк",40.7128,-74.006,"America/New_York"],["Оснабрюк",52.2799,8.0472,"Europe/Berlin"],["Петах-Тиква",32.084,34.8878,"Asia/Jerusalem"],["Пятихатки",48.40821,33.70919,"Europe/Kyiv"],["Рамат-Ган",32.0684,34.8248,"Asia/Jerusalem"],["Ришон ле-Цион",31.973,34.7925,"Asia/Jerusalem"],["Рокестерон",43.8747,7.0053,"Europe/Paris"],["Сан-Паулу",-23.5505,-46.6333,"America/Sao_Paulo"],["Санкт-Петербург",59.9343,30.3351,"Europe/Moscow"],["Саратов",51.54048,45.9901,"Europe/Saratov"],["Сиэтл",47.6062,-122.3321,"America/Los_Angeles"],["Стамбул",41.0082,28.9784,"Europe/Istanbul"],["Сумы",50.9077,34.7981,"Europe/Kyiv"],["Ташкент",41.2995,69.2401,"Asia/Tashkent"],["Тбилиси",41.7151,44.8271,"Asia/Tbilisi"],["Тверия",32.794,35.5332,"Asia/Jerusalem"],["Тель-Авив",32.0853,34.7818,"Asia/Jerusalem"],["Торревьеха",37.9787,-0.6822,"Europe/Madrid"],["Феникс",33.4484,-112.074,"America/Phoenix"],["Хайфа",32.794,34.9896,"Asia/Jerusalem"],["Херсон",46.6354,32.6169,"Europe/Kyiv"],["Холон",32.0117,34.7748,"Asia/Jerusalem"],["Цфат",32.9646,35.496,"Asia/Jerusalem"],["Цюрих",47.3769,8.5417,"Europe/Zurich"],["Черкассы",49.4444,32.0598,"Europe/Kyiv"],["Штраусберг",52.5786,13.8878,"Europe/Berlin"],["Эль-Пуэрто-де-Санта-Мария",36.5939,-6.2326,"Europe/Madrid"]];
 const CITIES=new Map(CITY_LIST.map(([name,lat,lon,zone])=>[name,{name,lat,lon,zone}]));
@@ -342,7 +363,15 @@ async function load(){
  try{const [n,z]=await Promise.all([sheet("Алахические часы","A1:AT169",1),sheet("zmanim","A1:P1000",1)]);
  const nh=parseHours(n),nz=parseZmanim(z);hours=nh;zmanim=nz;error="";lastLoad=Date.now();}
  catch(e){error="Не удалось обновить данные Google Sheets.";}
- finally{loading=false;$("refresh").disabled=false;render();}
+ finally{
+    try {
+      const y=await sheet("yor","F1:G30",0);
+      dayDescriptions=parseDayDescriptions(y,val);
+    } catch(e) {
+      // Сохраняем последний полный справочник или утверждённую резервную версию.
+    }
+    loading=false;$("refresh").disabled=false;render();
+  }
 }
 function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value;}
 function bilingual(ru,he){return [ru,he].filter(Boolean).join(" · ");}
@@ -401,7 +430,12 @@ function render(){
  const z=boundsFor(p.serial,zmanim),hz=active?zmanim.get(a.halachic.key):null;
  renderDial(a);
  setText("date",dayFmt.format(now));setText("local",city.name+" · "+clockHms(p.seconds)+" · "+offsetText(now));
- setText("halachicDay",active?"Алахический день: "+DAYS[a.halachic.day]+" · "+(hz?.heb||hebrewDate(a.halachicSerial)):"");
+ const currentHebrewDate=active?(hz?.heb||hebrewDate(a.halachicSerial)):"";
+ setText("halachicDay",active?"Алахический день: "+DAYS[a.halachic.day]+" · "+currentHebrewDate:"");
+ const monthDay = active ? (hebrewMonthDay(currentHebrewDate)||hebrewMonthDay(hebrewDate(a.halachicSerial))) : 0;
+ const dayDescription=dayDescriptions.get(monthDay)||"";
+ $("dayDescriptionBox").hidden=!dayDescription;
+ setText("dayDescription",dayDescription);
  setText("clockLabel",active?"Алахическое время "+(a.period==="Ночь"?"от захода":"от восхода"):"Алахическое время");
  setText("clock",active?hms(Math.floor(a.elapsed*3600+1e-7)):"—");
  setText("hour",active?a.hour+"-й "+(a.period==="Ночь"?"ночной":"дневной")+" алахический час из 12":"");
