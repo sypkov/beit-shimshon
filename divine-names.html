@@ -159,6 +159,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 .shimush .shimush-note{font-size:.75rem;line-height:1.55;color:#aab5c5;margin-top:5px}
 .modern-name{text-align:left;border:1px solid #aa915835}
 .modern-name h2{text-align:center}
+.modern-name .modern-hebrew{text-align:center;font-family:"Noto Serif Hebrew","Times New Roman",serif;color:#eed398;font-size:2rem;font-weight:600;line-height:1.25;margin:8px 0 12px;unicode-bidi:isolate}
 .modern-name .modern-meaning{color:#eed398;font-size:1.15rem;line-height:1.4;font-weight:600;margin:4px 0 8px}
 .modern-name .modern-description{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:0}
 .modern-name .modern-note{font-size:.75rem;line-height:1.55;color:#aab5c5;margin-top:12px}
@@ -216,6 +217,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 </section>
 <section class="sgula modern-name" id="modernBox" aria-labelledby="modernTitle" hidden>
 <h2 id="modernTitle">Современные интерпретации Имён</h2>
+<p class="modern-hebrew" id="modernHebrew" lang="he" dir="rtl"></p>
 <h3 class="modern-meaning" id="modernMeaning"></h3>
 <p class="modern-description" id="modernDescription" lang="ru"></p>
 <p class="modern-note">Современная духовная интерпретация, а не научно подтверждённый прогноз или медицинская рекомендация.</p>
@@ -450,6 +452,7 @@ function modernFor(r){
 function renderModern(r){
   const entry=modernFor(r);
   $("modernBox").hidden=!entry;
+  setText("modernHebrew",entry?r.name:"");
   setText("modernMeaning",entry?.meaning||"");
   setText("modernDescription",entry?.description||"");
 }
