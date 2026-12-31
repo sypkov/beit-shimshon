@@ -8,6 +8,11 @@ const DEFAULT_CITY="Саратов";
 const CITY_KEY="beit-shimshon-divine-city";
 let city=CITIES.get(DEFAULT_CITY);
 try{const saved=localStorage.getItem(CITY_KEY);if(CITIES.has(saved))city=CITIES.get(saved);}catch(_){}
+const inheritedCity=new URLSearchParams(window.location.search).get("city");
+if(CITIES.has(inheritedCity)){
+ city=CITIES.get(inheritedCity);
+ try{localStorage.setItem(CITY_KEY,city.name)}catch(_){}
+}
 
 const pad=n=>String(n).padStart(2,"0");
 let fmt,dayFmt;
@@ -177,7 +182,14 @@ function init(){
  const citySelect=byId("citySelect");
  for(const [name] of CITY_LIST){const option=document.createElement("option");option.value=name;option.textContent=name;citySelect.append(option)}
  citySelect.value=city.name;
- citySelect.addEventListener("change",()=>{const next=CITIES.get(citySelect.value);if(!next)return;city=next;makeCityFormatters();calculatedSolar.clear();try{localStorage.setItem(CITY_KEY,city.name)}catch(_){};manual=false;choose(selectIndex(),{user:false})});
+ function applyCity(name){
+  const next=CITIES.get(name);if(!next||next===city)return;
+  city=next;citySelect.value=city.name;makeCityFormatters();calculatedSolar.clear();
+  try{localStorage.setItem(CITY_KEY,city.name)}catch(_){}
+  try{const url=new URL(window.location.href);if(url.searchParams.has("city")){url.searchParams.set("city",city.name);window.history.replaceState(window.history.state,"",url.href)}}catch(_){}
+  manual=false;choose(selectIndex(),{user:false});
+ }
+ citySelect.addEventListener("change",()=>applyCity(citySelect.value));
  const hourSelect=byId("hourSelect");
  const dayGroups=new Map();
  DECK.forEach((c,i)=>{let group=dayGroups.get(c.date);if(!group){group=document.createElement("optgroup");group.label=c.hebrewDate+" · "+c.weekday;hourSelect.append(group);dayGroups.set(c.date,group)}const o=document.createElement("option");o.value=String(i);o.textContent=c.hour+"-й час · "+c.name;group.append(o)});
@@ -192,7 +204,8 @@ function init(){
  surface.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")start=null});
  surface.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}else if(e.key==="ArrowRight"){e.preventDefault();step(1)}});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!manual)choose(selectIndex(),{user:false});else render()}});
- window.addEventListener("storage",e=>{if(e.key===CITY_KEY&&CITIES.has(e.newValue)){city=CITIES.get(e.newValue);citySelect.value=city.name;makeCityFormatters();calculatedSolar.clear();manual=false;choose(selectIndex(),{user:false})}});
+ window.addEventListener("storage",e=>{if(e.key===CITY_KEY)applyCity(e.newValue)});
+ window.addEventListener("pageshow",e=>{if(e.persisted){try{applyCity(localStorage.getItem(CITY_KEY))}catch(_){}}});
  render();
  setInterval(()=>{if(!manual&&index!==selectIndex())choose(selectIndex(),{user:false});else {put("status",statusFor(DECK[index]));byId("status").classList.toggle("live",statusFor(DECK[index])==="Текущий алахический час");byId("noFuture").hidden=DECK.some(c=>{const b=intervalFor(c);return b&&Date.now()/1000<b.end})}},15000);
  refreshZmanim();
