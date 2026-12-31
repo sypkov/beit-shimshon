@@ -34,8 +34,7 @@ button:disabled{opacity:.33;cursor:default}
 #counter{font-size:.9rem;color:var(--gold-bright);font-variant-numeric:tabular-nums}
 .center-status{text-align:center}
 #sideLabel{font-size:.75rem;color:var(--muted);display:block;margin-top:3px}
-.controls-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-#flip{color:var(--gold-bright);background:#302817;border-color:#a78643}
+.controls-bottom{display:flex;justify-content:center;margin-top:12px}
 #current{font-size:.85rem}
 #noFuture{font-size:.83rem;color:#c9b68f;background:#172338;padding:9px 12px;border-radius:9px;text-align:center;margin:10px 0}
 .card-shell{position:relative;width:100%;container-type:inline-size;border-radius:10px;overflow:hidden;box-shadow:0 16px 50px #0009,0 0 0 1px #b897583d;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -83,7 +82,7 @@ button:disabled{opacity:.33;cursor:default}
 <div><label for="hourSelect">Алахический час</label><select id="hourSelect"></select></div>
 </div>
 <div class="clock-status"><span id="status" role="status"></span><span id="interval"></span></div>
-<div class="action-row"><button type="button" class="arrow" id="prev" aria-label="Предыдущая карточка">‹</button><div class="center-status"><strong id="counter"></strong><span id="sideLabel"></span></div><button type="button" class="arrow" id="next" aria-label="Следующая карточка">›</button></div>
+<div class="action-row"><button type="button" class="arrow" id="prev" aria-label="Предыдущая сторона">‹</button><div class="center-status"><strong id="counter"></strong><span id="sideLabel"></span></div><button type="button" class="arrow" id="next" aria-label="Следующая сторона">›</button></div>
 <p id="noFuture" hidden>Все часы этого набора уже прошли. Показана последняя доступная карточка при открытии.</p>
 <article class="card-shell" id="cardSurface" tabindex="0" aria-label="Карточка алахического часа">
 <section class="side" id="front" aria-label="Лицевая сторона">
@@ -112,11 +111,11 @@ button:disabled{opacity:.33;cursor:default}
 <section class="section"><h2>Сновидения в этот день</h2><p id="dream"></p><p class="dream-note" id="dreamNote"></p></section>
 </section>
 </article>
-<div class="controls-bottom"><button type="button" id="flip">Оборотная сторона ↻</button><button type="button" id="current">К ближайшему часу</button></div>
-<p class="hint">Свайп вправо или влево — смена часа. Нажатие на карточку — переворот.</p>
+<div class="controls-bottom"><button type="button" id="current">К ближайшему часу</button></div>
+<p class="hint">Свайп влево — оборотная сторона, затем следующий час. Свайп вправо — назад. Нажатие на карточку — переворот.</p>
 <p class="source-note">Сведения из традиционных источников. Время рассчитывается для выбранного города; границы дневных часов определяются от восхода до захода. Содержимое карточек соответствует 24 Тевета 5787 года.</p>
 </main>
-<script src="halachic-cards.js"></script>
+<script src="halachic-cards.js?v=2"></script>
 </body>
 </html>
 

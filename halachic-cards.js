@@ -156,8 +156,7 @@ function render(){
  byId("front").hidden=side!=="front";byId("back").hidden=side!=="back";
  byId("cardSurface").dataset.side=side;
  byId("cardSurface").setAttribute("aria-label", "Имя № "+card.number+", "+card.hour+"-й дневной час, "+(side==="front"?"лицевая":"оборотная")+" сторона. Нажмите, чтобы перевернуть");
- byId("flip").textContent=side==="front"?"Оборотная сторона ↻":"Лицевая сторона ↻";
- byId("prev").disabled=index===0;byId("next").disabled=index===DECK.length-1;
+ byId("prev").disabled=index===0&&side==="front";byId("next").disabled=index===DECK.length-1&&side==="back";
  byId("hourSelect").value=String(index);
  put("interval",b?localTime(b.start)+" – "+localTime(b.end)+(b.approximate?" · расчёт":""):"—");
  put("status",statusFor(card));byId("status").classList.toggle("live",statusFor(card)==="Текущий алахический час");
@@ -169,6 +168,11 @@ function choose(n,{user=true}={}){
  index=n;side="front";if(user)manual=true;render();
 }
 function flip(){side=side==="front"?"back":"front";manual=true;render()}
+function step(direction){
+ const position=index*2+(side==="back"?1:0)+direction;
+ if(position<0||position>=DECK.length*2)return;
+ index=Math.floor(position/2);side=position%2?"back":"front";manual=true;render();
+}
 function init(){
  const citySelect=byId("citySelect");
  for(const [name] of CITY_LIST){const option=document.createElement("option");option.value=name;option.textContent=name;citySelect.append(option)}
@@ -177,15 +181,15 @@ function init(){
  const hourSelect=byId("hourSelect");
  DECK.forEach((c,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=c.hour+"-й час · "+c.name;hourSelect.append(o)});
  hourSelect.addEventListener("change",()=>choose(Number(hourSelect.value)));
- byId("prev").addEventListener("click",()=>choose(index-1));byId("next").addEventListener("click",()=>choose(index+1));
- byId("flip").addEventListener("click",flip);byId("current").addEventListener("click",()=>{manual=false;choose(selectIndex(),{user:false})});
+ byId("prev").addEventListener("click",()=>step(-1));byId("next").addEventListener("click",()=>step(1));
+ byId("current").addEventListener("click",()=>{manual=false;choose(selectIndex(),{user:false})});
  let start=null;
  const surface=byId("cardSurface");
  surface.addEventListener("pointerdown",e=>{if(e.isPrimary===false||e.button!==0)return;start={x:e.clientX,y:e.clientY,id:e.pointerId}});
- surface.addEventListener("pointerup",e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.25){choose(index+(dx<0?1:-1));return}if(Math.abs(dx)<9&&Math.abs(dy)<9)flip()});
+ surface.addEventListener("pointerup",e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.25){step(dx<0?1:-1);return}if(Math.abs(dx)<9&&Math.abs(dy)<9)flip()});
  surface.addEventListener("pointercancel",()=>{start=null});
  surface.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")start=null});
- surface.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowLeft"){e.preventDefault();choose(index-1)}else if(e.key==="ArrowRight"){e.preventDefault();choose(index+1)}});
+ surface.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}else if(e.key==="ArrowRight"){e.preventDefault();step(1)}});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!manual)choose(selectIndex(),{user:false});else render()}});
  window.addEventListener("storage",e=>{if(e.key===CITY_KEY&&CITIES.has(e.newValue)){city=CITIES.get(e.newValue);citySelect.value=city.name;makeCityFormatters();calculatedSolar.clear();manual=false;choose(selectIndex(),{user:false})}});
  render();
