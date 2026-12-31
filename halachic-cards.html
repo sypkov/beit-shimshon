@@ -38,7 +38,9 @@ button:disabled{opacity:.33;cursor:default}
 #current{font-size:.85rem}
 #noFuture{font-size:.83rem;color:#c9b68f;background:#172338;padding:9px 12px;border-radius:9px;text-align:center;margin:10px 0}
 .card-shell{position:relative;width:100%;container-type:inline-size;border-radius:10px;overflow:hidden;box-shadow:0 16px 50px #0009,0 0 0 1px #b897583d;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
-.side{background:#080e1b url("halachic-card-background.jpg") center/100% 100% no-repeat;min-height:150cqw;padding:15cqw 15cqw 36cqw;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:Georgia,"Times New Roman",serif;gap:2.2cqw;position:relative;isolation:isolate}
+.side{background:#080e1b;min-height:150cqw;padding:15cqw 15cqw 36cqw;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:Georgia,"Times New Roman",serif;gap:2.2cqw;position:relative;isolation:isolate}
+/* Preserve the 832 × 1248 artwork proportions: only the central repeatable band adapts to longer text. */
+.side:after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;border:1px solid transparent;border-image-source:url("halachic-card-background.jpg");border-image-slice:480 10 480 10 fill;border-image-width:57.6923077cqw 1.2019231cqw;border-image-repeat:stretch round}
 .side:before{content:"";position:absolute;inset:10% 12% 9%;background:radial-gradient(ellipse,#060e1ce8 0%,#060e1cb8 55%,#060e1c00 78%);z-index:-1;pointer-events:none}
 [hidden]{display:none!important}
 .name-label{color:var(--gold-bright);font-size:clamp(12px,3.8cqw,20px);letter-spacing:.08em;margin:0}
