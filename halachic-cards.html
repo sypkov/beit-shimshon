@@ -10,9 +10,9 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--navy:#0a1325;--gold:#e0bb70;--gold-bright:#f4cd76;--ivory:#f6ecd7;--muted:#a9b5c6;--line:#b8975848}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#1b2b45 0%,#0a1427 52%,#090f20 100%);color:var(--ivory);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-button,select{font:inherit;color:inherit}
-button,select,a{-webkit-tap-highlight-color:transparent}
-button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #f6d990;outline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+button,select,input,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #f6d990;outline-offset:3px}
 a{color:#d8bf89;text-underline-offset:.2em}
 main{width:min(100%,560px);margin:auto;padding:20px 14px max(24px,env(safe-area-inset-bottom))}
 nav{display:flex;justify-content:space-between;align-items:center;font-size:.81rem;gap:12px}
@@ -20,9 +20,9 @@ nav{display:flex;justify-content:space-between;align-items:center;font-size:.81r
 header{text-align:center}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(1.6rem,6.1vw,2.1rem);color:var(--gold-bright);margin:18px 0 7px;line-height:1.15}
 #deckDate{color:#d9d2c2;font-size:.94rem;margin:0 0 20px}
-.controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-bottom:12px;align-items:end}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px;align-items:end}
 .controls label{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}
-select{max-width:100%;width:100%;height:43px;background:#172338;border:1px solid #d5b66e53;border-radius:10px;padding:0 9px}
+select,input[type=date]{min-width:0;max-width:100%;width:100%;height:43px;background:#172338;border:1px solid #d5b66e53;border-radius:10px;padding:0 9px}.hour-control{grid-column:1/-1}
 .clock-status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px;color:var(--muted);font-size:.8rem}
 #status{color:#d9bb7c}
 #status.live{color:#a7dfb4}
@@ -78,14 +78,14 @@ button:disabled{opacity:.33;cursor:default}
 <body>
 <main>
 <nav><a href="divine-names.html">‹ 72 Имени</a><span class="brand">Бейт Шимшон</span></nav>
-<header><h1>Карточки алахических часов</h1><p id="deckDate">24 Тевета · Воскресенье, 3 января 2027 г.</p></header>
+<header><h1>Карточки алахических часов</h1><p id="deckDate">Алахическая дата</p></header>
 <div class="controls">
 <div><label for="citySelect">Город</label><select id="citySelect"></select></div>
-<div><label for="hourSelect">Алахический час</label><select id="hourSelect"></select></div>
+<div><label for="dateSelect">Дата алахического дня</label><input id="dateSelect" type="date" min="1900-01-01" max="2199-12-31" required></div>
+<div class="hour-control"><label for="hourSelect">Алахический час</label><select id="hourSelect"></select></div>
 </div>
 <div class="clock-status"><span id="status" role="status"></span><span id="interval"></span></div>
 <div class="action-row"><button type="button" class="arrow" id="prev" aria-label="Предыдущая сторона">‹</button><div class="center-status"><strong id="counter"></strong><span id="sideLabel"></span></div><button type="button" class="arrow" id="next" aria-label="Следующая сторона">›</button></div>
-<p id="noFuture" hidden>Все часы этого набора уже прошли. Показана последняя доступная карточка при открытии.</p>
 <article class="card-shell" id="cardSurface" tabindex="0" aria-label="Карточка алахического часа">
 <section class="side" id="front" aria-label="Лицевая сторона">
 <div class="card-header">
@@ -113,11 +113,11 @@ button:disabled{opacity:.33;cursor:default}
 <section class="section"><h2>Сновидения в этот день</h2><p id="dream"></p><p class="dream-note" id="dreamNote"></p></section>
 </section>
 </article>
-<div class="controls-bottom"><button type="button" id="current">К ближайшему часу</button></div>
+<div class="controls-bottom"><button type="button" id="current">К текущему часу</button></div>
 <p class="hint">Свайп влево — оборотная сторона, затем следующий час. Свайп вправо — назад. Нажатие на карточку — переворот.</p>
-<p class="source-note">Сведения из традиционных источников. Время рассчитывается для выбранного города; дневные часы — от восхода до захода, ночные — от захода накануне до восхода. Карточки для всех 24 часов каждого алахического дня 24 Тевета – 6 Швата 5787 года. В Шаббат имена для часов в источнике не предусмотрены; традиционные описания не отменяют запреты Шаббата.</p>
+<p class="source-note">Сведения из традиционных источников. Время рассчитывается для выбранного города; дневные часы — от восхода до захода, ночные — от захода накануне до восхода. Карточки формируются для всех 24 часов выбранного алахического дня. Ночной период начинается вечером предыдущей календарной даты. Для Саратова используются зманим из таблицы при их наличии; остальные значения расчётные. В Шаббат имена для часов в источнике не предусмотрены; традиционные описания не отменяют запреты Шаббата.</p>
 </main>
-<script src="halachic-cards.js?v=9"></script>
+<script src="halachic-cards.js?v=10"></script>
 </body>
 </html>
 
