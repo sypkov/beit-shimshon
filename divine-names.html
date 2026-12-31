@@ -201,7 +201,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <main>
 <header><div class="brand">Бейт Шимшон · Саратов</div><h1>72 Имени</h1>
 <div class="city-picker"><label for="citySelect">Город для расчёта часов</label><select id="citySelect" aria-label="Город для расчёта алахических часов"></select></div>
-<div class="date" id="date">Загрузка даты…</div><div class="date" id="local"></div><div class="halachic-day" id="halachicDay"></div><a class="day-jump" id="dayDescriptionLink" href="#dailyPanel" hidden>Описание дня ↓</a><div><a class="day-jump" href="halachic-cards.html">Карточки алахических часов →</a></div></header>
+<div class="date" id="date">Загрузка даты…</div><div class="date" id="local"></div><div class="halachic-day" id="halachicDay"></div><a class="day-jump" id="dayDescriptionLink" href="#dailyPanel" hidden>Описание дня ↓</a><div><a class="day-jump" id="halachicCardsLink" href="halachic-cards.html">Карточки алахических часов →</a></div></header>
 <section class="panel" aria-label="Текущее алахическое время">
 <div class="time-layout" id="hal-clock" data-phase="day">
 <div class="hal-clock-face" id="hal-clock-face" role="img" aria-label="Циферблат алахических часов"><div class="hal-clock-inner"></div><div class="hal-clock-hand" id="hal-clock-hand" hidden></div><div class="hal-clock-pin"></div></div>
@@ -768,16 +768,21 @@ function render(){
 }
 $("refresh").addEventListener("click",load);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();if(Date.now()-lastLoad>60000)load();}});
+function updateCardsLink(){
+ $("halachicCardsLink").href="halachic-cards.html?city="+encodeURIComponent(city.name);
+}
 function selectCity(name){
  if(!CITIES.has(name))return;
  city=CITIES.get(name);makeCityFormatters();calculatedSolar.clear();
  try{localStorage.setItem(CITY_KEY,name);}catch(_){}
- $("citySelect").value=name;render();
+ $("citySelect").value=name;updateCardsLink();render();
 }
 function initCitySelect(){
  const select=$("citySelect");
  for(const [name] of CITY_LIST){const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option);}
- select.value=city.name;select.addEventListener("change",()=>selectCity(select.value));
+ select.value=city.name;updateCardsLink();select.addEventListener("change",()=>selectCity(select.value));
+ window.addEventListener("storage",e=>{if(e.key===CITY_KEY&&CITIES.has(e.newValue)&&e.newValue!==city.name)selectCity(e.newValue)});
+ window.addEventListener("pageshow",e=>{if(e.persisted){try{const saved=localStorage.getItem(CITY_KEY);if(CITIES.has(saved)&&saved!==city.name)selectCity(saved)}catch(_){};updateCardsLink()}});
 }
 initCitySelect();initClock();setInterval(render,1000);setInterval(load,300000);render();load();
 
