@@ -212,7 +212,7 @@ main{width:min(100%,640px);text-align:center}.brand{font-size:.77rem;letter-spac
 <div class="facts"><div><small id="startLabel" class="fact-label">Восход · нец</small><strong id="rise">—</strong></div><div><small>Длина часа</small><strong id="length">—</strong></div><div><small id="endLabel" class="fact-label">Заход · шкия</small><strong id="set">—</strong></div></div>
 <section class="hour-details" id="hourDetails" hidden aria-label="Соответствия часа">
 <div class="cosmic"><div class="cosmic-box"><span class="cosmic-label">Планета часа</span><div class="planet-symbol" id="planetSymbol"></div><div class="hebrew-medium" id="planetHeb" lang="he"></div><div class="cosmic-name" id="planet"></div></div><div class="cosmic-box"><span class="cosmic-label">Ангел часа</span><div class="hebrew-medium" id="angelHeb" lang="he"></div><div class="cosmic-name" id="angel"></div></div></div>
-<div class="sgula"><h2>Сгула текущего часа</h2><p class="original" id="sgulaHeb" lang="he"></p><p id="sgula"></p></div>
+<div class="sgula" id="hourSgulaBox"><h2>Сгула текущего часа</h2><p class="original" id="sgulaHeb" lang="he"></p><p id="sgula"></p></div>
 <section class="sgula shimush" id="shimushBox" aria-labelledby="shimushTitle" hidden>
 <h2 id="shimushTitle">Шимуш шиват а-кохавим</h2>
 <p id="shimushRu" lang="ru"></p>
@@ -752,7 +752,9 @@ function render(){
  setText("angel",r?.angel||"—");setText("angelHeb",r?.angelHeb||"");
  const sgHeb=r?.sgulaHeb==="///"?"":r?.sgulaHeb||"";
  setText("sgulaHeb",sgHeb);$("sgulaHeb").hidden=!sgHeb;
- setText("sgula",r?.sgula||(a.period==="Ночь"?"Ночная сгула в имеющихся страницах не указана.":"Сгула в источнике не указана."));
+ const sgRu=str(r?.sgula),night=a?.period==="Ночь";
+ $("hourSgulaBox").hidden=night&&!sgHeb&&!sgRu;
+ setText("sgula",sgRu||(night?"":"Сгула в источнике не указана."));$("sgula").hidden=night&&!sgRu;
  $("shimushBox").hidden=!(r?.shimushRu&&r?.shimushHeb);
  setText("shimushRu",r?.shimushRu||"");
  setText("shimushHeb",r?.shimushHeb||"");
