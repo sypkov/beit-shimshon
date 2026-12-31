@@ -505,6 +505,9 @@
 /* Сгулот дня и предупреждение Куланин. */
 [hidden]{display:none!important}.rashash-subblock{margin-top:16px;padding:14px 13px;border:1px solid #aa915835;border-radius:12px;background:#172439;text-align:left;color:#e8e4d8}.rashash-subblock h3{margin:0 0 8px;color:#d8bf89;font-size:1rem;font-weight:600;line-height:1.45}.rashash-context{font-size:.84rem;color:#bac2ce;line-height:1.5}.rashash-text{margin:7px 0;font-size:.98rem;line-height:1.65}.daily-additions-source{margin:12px 0 0;color:#aab5c5;font-size:.75rem;line-height:1.5}.rashash-medical-note{font-size:.8rem;color:#c5c5c5;line-height:1.55;margin:9px 0 0}.kulanin-box{border:1px solid #a48b5580;background:#142236;color:#e8e4d8;border-radius:15px;margin:17px 0;padding:16px;text-align:left;overflow-wrap:anywhere;line-height:1.55}.kulanin-box[data-status=bad]{background:#352127;border-color:#ce7772}.kulanin-box[data-status=good]{border-color:#81a98c}.kulanin-heading{font-size:1.25rem;font-weight:600;color:#d8bf89;margin-bottom:8px}.kulanin-intro{font-size:.94rem;font-weight:400;line-height:1.65;margin:0 0 12px;color:#e8e4d8}.kulanin-range{border-top:1px solid #aa91584f;padding-top:12px;margin-top:12px}.kulanin-date{font-size:.82rem;color:#aab5c5;text-transform:none;margin-bottom:6px}.kulanin-state{font-size:.96rem;font-weight:600;color:#e4c57c;line-height:1.4}.kulanin-range[data-status=bad] .kulanin-state,.kulanin-range[data-status=bad] .kulanin-civil,.kulanin-range[data-status=bad] .kulanin-alert,.kulanin-range[data-status=bad] .kulanin-active-title{color:#ffb3af}.kulanin-range[data-status=good] .kulanin-state,.kulanin-range[data-status=good] .kulanin-alert,.kulanin-range[data-status=good] .kulanin-active-title{color:#b4dbbf}.kulanin-alert{font-size:1.8rem;line-height:1.2;font-weight:800;letter-spacing:.025em;color:#e6c579;margin:3px 0 6px}.kulanin-active-title{font-size:1.25rem;font-weight:700;color:#e6c579;margin-bottom:6px}.kulanin-hal-time{font-size:1.14rem;font-weight:600;color:#f3e7ca;margin:8px 0 4px;font-variant-numeric:tabular-nums}.kulanin-civil{font-size:1.02rem;color:#e8dfcb;font-variant-numeric:tabular-nums}.kulanin-full{font-size:.84rem;color:#c1cada;margin-top:10px}.kulanin-bar{display:flex;height:6px;overflow:hidden;border-radius:5px;margin:13px 0 8px}.kulanin-bar .good,.kulanin-dot.good{background:#668d70}.kulanin-bar .neutral,.kulanin-dot.neutral{background:#b89953}.kulanin-bar .bad,.kulanin-dot.bad{background:#c66c68}.kulanin-segments{display:grid;gap:6px;font-size:.8rem;color:#d0d5df;font-variant-numeric:tabular-nums}.kulanin-segment{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:7px;align-items:center}.kulanin-dot{width:7px;height:7px;border-radius:50%}.kulanin-segment span:last-child{text-align:right;white-space:nowrap}@media(max-width:400px){.kulanin-box{padding:12px}.kulanin-segment{grid-template-columns:9px 1fr}.kulanin-segment span:last-child{grid-column:2;text-align:left}.kulanin-alert{font-size:1.6rem}}
 
+
+.dated-segula-subblock{margin-top:16px;padding:15px 13px;border:1px solid #a48b558f;border-radius:12px;background:#1b2432;color:#e8e4d8;text-align:left;overflow-wrap:anywhere;line-height:1.55}.dated-segula-subblock h3{margin:0 0 11px;color:#d8bf89;font-size:1.02rem;line-height:1.4;font-weight:600}.dated-segula-text{font-size:.96rem;line-height:1.65;white-space:normal}.dated-segula-caution{font-size:.8rem;color:#c5c5c5;line-height:1.55;margin:9px 0 0}
+
 </style>
 </head>
 <body style="background-color:#0a1628;">
@@ -603,6 +606,58 @@ const DAILY_ADDITIONS = (() => {
     el.dataset.status=status;el.hidden=false;
   }
   return {title, dailyFallback,parseYor,rashashHTML,intervals,within12,activeSegment,renderKulanin, rules};
+})();
+
+
+/* Справочник сгулот по сочетанию месяца и дня (sgulot_dates!A:G). */
+const DATED_SEGULOT=(()=>{
+ const snapshotGroups=[{"source":"Сидра де-сиhара а-шалем (סידורא דסיהרא השלם), цит. «Питхей Ор», стр. 183","t":"5","title":"32 неблагоприятных дня года","body":"Согласно источнику, это неблагоприятный день: заболевший в него не выздоровеет, родившемуся в этот день трудно выжить, а если выживет, то не будет богат. Если возьмёт жену, между ними не будет любви. В эти дни не следует продавать, покупать и выходить из дома.","kind":"Неблагоприятный","dates":[["Тишрей",6],["Хешван",15],["Хешван",18],["Кислев",2],["Кислев",4],["Кислев",5],["Кислев",6],["Кислев",11],["Тевет",2],["Тевет",4],["Тевет",5],["Тевет",6],["Тевет",11],["Шват",6],["Шват",17],["Шват",19],["Адар",12],["Адар",15],["Адар",17],["Адар",18],["Нисан",6],["Нисан",15],["Ияр",3],["Ияр",15],["Ияр",17],["Сиван",1],["Сиван",6],["Тамуз",12],["Тамуз",17],["Ав",18],["Ав",20],["Элуль",15],["Элуль",18]]},{"source":"Сидра де-сиhара а-шалем (סידורא דסיהרא השלם), цит. «Питхей Ор», стр. 183","t":"4","title":"Неблагоприятные дни согласно повелению Моше Рабейну","body":"Есть двадцать четыре дня в году, которые проверены и испытаны, и о которых заповедовал Моше Рабейну (да пребудет он с миром), что всякий человек, который пойдет в эти дни в дорогу или будет перевозить что-то с места на место, или переезжать из дома в дом, не увидит блага. И если упадет на ложе свое в болезни, то не встанет от болезни своей (Милосердный да защитит нас от этого). И если выйдет на войну, то будет убит, даже если он великий силач. И если посеет - не вырастет, и не будет успешен. И если насадит дерево, не удостоится он отведать плода его. А если вступит в брак, не будет им блага. И не увидит он знака благословения никогда, (не дай Б-г! Милосердный да защитит нас от этого)","kind":"Неблагоприятный","dates":[["Тишрей",2],["Тишрей",5],["Хешван",1],["Хешван",8],["Кислев",3],["Кислев",21],["Тевет",11],["Тевет",18],["Шват",5],["Шват",8],["Адар",5],["Адар",20],["Нисан",3],["Нисан",8],["Ияр",6],["Ияр",8],["Сиван",3],["Сиван",7],["Тамуз",6],["Тамуз",20],["Ав",4],["Ав",9],["Элуль",1],["Элуль",3]]}];
+ const note="Текст традиционного источника, не является прогнозом здоровья или событий";
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function normalizeMonth(raw) {
+  const x=String(raw??"").trim().toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").replace(/[’'״"]/g,"");
+  const aliases={
+   "тишрей":"Тишрей","тишрея":"Тишрей","тишри":"Тишрей",
+   "хешван":"Хешван","хешвана":"Хешван","мархешван":"Хешван","мархешвана":"Хешван","хешвон":"Хешван",
+   "кислев":"Кислев","кислева":"Кислев","тевет":"Тевет","тевета":"Тевет","тебет":"Тевет",
+   "шват":"Шват","швата":"Шват","шеват":"Шват","шевата":"Шват",
+   "адар":"Адар","адара":"Адар","адар i":"Адар I","адара i":"Адар I","адар 1":"Адар I","адара 1":"Адар I","адар алеф":"Адар I","адара алеф":"Адар I",
+   "адар ii":"Адар II","адара ii":"Адар II","адар 2":"Адар II","адара 2":"Адар II","адар бэт":"Адар II","адара бэт":"Адар II","адар бет":"Адар II","адара бет":"Адар II",
+   "нисан":"Нисан","нисана":"Нисан","нисанa":"Нисан","ияр":"Ияр","ияра":"Ияр","сиван":"Сиван","сивана":"Сиван",
+   "тамуз":"Тамуз","тамуза":"Тамуз","таммуз":"Тамуз","таммуза":"Тамуз","ав":"Ав","ава":"Ав","элуль":"Элуль","элуля":"Элуль"
+  };
+  return aliases[x]||"";
+ }
+ const key=(month,day)=>normalizeMonth(month)+":"+Number(day);
+ function parse(rows,value=x=>x){
+  const out=new Map(),seen=new Set();let count=0;
+  for(const raw of rows){
+   const r=raw.map(value).map(x=>String(x??"").trim());
+   if(!r.some(Boolean))continue;
+   const [m,d,source,t,title,body,kind]=r;const month=normalizeMonth(m),day=Number(d);
+   if(m==="Месяц"&&d==="Число месяца")continue;
+   // Не заменяем проверенный справочник повреждённой или частично заполненной выгрузкой.
+   if(!month||!Number.isInteger(day)||day<1||day>30||!source||!t||!title||!body)throw Error("Некорректная запись sgulot_dates");
+   const e={month,day,source,t,title,body,kind}, k=key(month,day), identity=JSON.stringify(e);
+   if(seen.has(identity))continue;
+   seen.add(identity);count++;
+   if(!out.has(k))out.set(k,[]);
+   out.get(k).push(e);
+  }
+  if(!count)throw Error("Пустой справочник sgulot_dates");
+  for(const list of out.values())list.sort((a,b)=>(Number(a.t)||0)-(Number(b.t)||0));
+  return out;
+ }
+ function snapshot(){return parse(snapshotGroups.flatMap(g=>g.dates.map(([m,d])=>[m,d,g.source,g.t,g.title,g.body,g.kind])))}
+ function forDate(date,entries){
+  const m=String(date??"").trim().match(/^(\d{1,2})\s+([^\d]+(?:\s+(?:I{1,2}|[12]))?)(?:\s+\d{4}(?:\s*г\.?)?)?$/i);
+  if(!m)return [];
+  return entries.get(key(m[2].trim(),m[1]))||[];
+ }
+ function render(date,entries){
+  return forDate(date,entries).map(e=>'<section class="dated-segula-subblock"><h3>'+esc(e.title)+'</h3><div class="dated-segula-text">'+esc(e.body).replace(/\r?\n/g,"<br>")+'</div><p class="daily-additions-source">Источник: '+esc(e.source)+' · таблица '+esc(e.t)+'.</p><p class="dated-segula-caution">'+esc(note)+'</p></section>').join("");
+ }
+ return {parse,snapshot,forDate,render,normalizeMonth};
 })();
 
 const SPREADSHEET_ID = '1OdL5dt4clO7dwMnTPfArrlmX7TuagNneSY5mKKYfRDo';
@@ -1162,13 +1217,14 @@ function splitDailyGeneral(general,fallback) {
   if(ref&&raw.endsWith(ref))return {general:raw.slice(0,raw.length-ref.length).replace(/\s*\*\*\*\s*$/,"").trim(),sgula:ref};
   return {general:raw,sgula:ref};
 }
-function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow, dayDescriptions, dailyEntries=DAILY_ADDITIONS.dailyFallback()) {
+function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow, dayDescriptions, dailyEntries=DAILY_ADDITIONS.dailyFallback(), datedEntries=DATED_SEGULOT.snapshot()) {
   const dateStr    = cell(row, COL_DATE);
   const hebrewDate = cell(row, COL_HEBREW_DATE);
   const tehilim    = cell(row, COL_TEHILIM);
   const dayNumber = hebrewMonthDay(hebrewDate);
   const dayDescription = dayDescriptions.get(dayNumber) || '';
   const dailyEntry=dailyEntries.get(dayNumber);
+  const datedHTML=DATED_SEGULOT.render(hebrewDate,datedEntries);
   const dailyParts=splitDailyGeneral(cell(row,COL_GENERAL),dailyEntry?.sgula);
   const general=dailyParts.general;
   const dayTitle = 'День, согласно Шоршей а-Шемот';
@@ -1271,13 +1327,14 @@ function buildCard(row, nearestYortsaits, zmanimRow, tanakhRow, dayDescriptions,
         <div class="section-text rich-text">${renderText(general)}</div>
       </div>`;
   }
-  if (dailyParts.sgula || dayDescription || dailyEntry?.rashash) {
+  if (dailyParts.sgula || dayDescription || dailyEntry?.rashash || datedHTML) {
     html += `<div class="section" id="dailyDescriptionSection">
       <div class="section-label"><span>✨</span> Описание дня</div>
       <div class="section-text rich-text">
         ${dailyParts.sgula?'<h3 class="rich-heading">Сгула дня</h3>'+renderText(dailyParts.sgula):''}
         ${dayDescription?'<h3 class="rich-heading">'+escapeText(dayTitle)+'</h3>'+renderText(dayDescription):''}
         ${DAILY_ADDITIONS.rashashHTML(dailyEntry,dayNumber)}
+        ${datedHTML}
       </div></div>`;
   }
 
@@ -1448,7 +1505,12 @@ async function loadData() {
     } catch (e) {
       // При недоступности таблицы сохраняем утверждённую резервную версию.
     }
-    card.innerHTML = buildCard(found, nearest, zmanimRow, tanakhRow, dayDescriptions,dailyEntries);
+    let datedEntries=DATED_SEGULOT.snapshot();
+    try {
+      const rows=(await fetchSheetRows("sgulot_dates","A1:G1000",1)).map(r=>r.c||[]);
+      datedEntries=DATED_SEGULOT.parse(rows,c=>c?.v??c?.f??"");
+    } catch(e) { /* Сохраняем проверенный резервный справочник. */ }
+    card.innerHTML = buildCard(found, nearest, zmanimRow, tanakhRow, dayDescriptions,dailyEntries,datedEntries);
     startHalachicClock();
 
     requestAnimationFrame(() => {
