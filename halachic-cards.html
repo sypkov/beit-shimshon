@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090f20">
+<title>Карточки алахических часов — Бейт Шимшон</title>
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#0a1325;--gold:#e0bb70;--gold-bright:#f4cd76;--ivory:#f6ecd7;--muted:#a9b5c6;--line:#b8975848}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#1b2b45 0%,#0a1427 52%,#090f20 100%);color:var(--ivory);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select{font:inherit;color:inherit}
+button,select,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #f6d990;outline-offset:3px}
+a{color:#d8bf89;text-underline-offset:.2em}
+main{width:min(100%,560px);margin:auto;padding:20px 14px max(24px,env(safe-area-inset-bottom))}
+nav{display:flex;justify-content:space-between;align-items:center;font-size:.81rem;gap:12px}
+.brand{text-transform:uppercase;letter-spacing:.11em;color:var(--muted);font-size:.72rem}
+header{text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(1.6rem,6.1vw,2.1rem);color:var(--gold-bright);margin:18px 0 7px;line-height:1.15}
+#deckDate{color:#d9d2c2;font-size:.94rem;margin:0 0 20px}
+.controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-bottom:12px;align-items:end}
+.controls label{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}
+select{max-width:100%;width:100%;height:43px;background:#172338;border:1px solid #d5b66e53;border-radius:10px;padding:0 9px}
+.clock-status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px;color:var(--muted);font-size:.8rem}
+#status{color:#d9bb7c}
+#status.live{color:#a7dfb4}
+.action-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0 12px}
+button{border:1px solid #d5b66e62;background:#172338;border-radius:11px;padding:10px 13px;min-height:42px;cursor:pointer;transition:background .16s ease,color .16s ease}
+button:hover:not(:disabled){background:#24354e}
+button:disabled{opacity:.33;cursor:default}
+.arrow{font-size:1.4rem;line-height:1;padding:8px 14px;min-width:45px}
+#counter{font-size:.9rem;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.center-status{text-align:center}
+#sideLabel{font-size:.75rem;color:var(--muted);display:block;margin-top:3px}
+.controls-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#flip{color:var(--gold-bright);background:#302817;border-color:#a78643}
+#current{font-size:.85rem}
+#noFuture{font-size:.83rem;color:#c9b68f;background:#172338;padding:9px 12px;border-radius:9px;text-align:center;margin:10px 0}
+.card-shell{position:relative;width:100%;container-type:inline-size;border-radius:10px;overflow:hidden;box-shadow:0 16px 50px #0009,0 0 0 1px #b897583d;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.side{background:#080e1b url("halachic-card-background.jpg") center/100% 100% no-repeat;min-height:150cqw;padding:15cqw 15cqw 14cqw;display:flex;flex-direction:column;justify-content:center;text-align:center;font-family:Georgia,"Times New Roman",serif;gap:2.2cqw;position:relative;isolation:isolate}
+.side:before{content:"";position:absolute;inset:10% 12% 9%;background:radial-gradient(ellipse,#060e1ce8 0%,#060e1cb8 55%,#060e1c00 78%);z-index:-1;pointer-events:none}
+[hidden]{display:none!important}
+.name-label{color:var(--gold-bright);font-size:clamp(12px,3.8cqw,20px);letter-spacing:.08em;margin:0}
+.name{font-family:"Noto Serif Hebrew","Times New Roman",serif;font-weight:bold;font-size:clamp(46px,16.3cqw,88px);line-height:1.06;color:var(--gold-bright);text-shadow:0 2px 0 #714b20,0 0 15px #f8b95230;margin:0;letter-spacing:.045em;font-feature-settings:"kern"}
+.ordinal{color:var(--gold);font-size:clamp(14px,4.2cqw,23px);font-style:italic;line-height:1.2}
+.date{font-size:clamp(15px,4.6cqw,25px);line-height:1.15;font-weight:bold}
+.hour{font-size:clamp(12.5px,3.6cqw,20px);line-height:1.24}
+.card-header{display:flex;flex-direction:column;gap:1cqw}
+.section{border-top:1px solid #c69b538f;padding-top:2cqw}
+.section h2,.correspondence h2{color:var(--gold-bright);font-size:clamp(15px,4.25cqw,23px);font-weight:bold;line-height:1.12;margin:0 0 1.2cqw}
+.section p{margin:0;font-size:clamp(13.5px,3.65cqw,19px);line-height:1.26;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+.correspondence{padding-top:2cqw;border-top:1px solid #c69b538f}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #c69b538f;border-left:1px solid #c69b5355}
+.fact{padding:1.5cqw .8cqw;border-right:1px solid #c69b5355;border-bottom:1px solid #c69b5355;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45cqw;background:#080e1b55}
+.fact-label{font-size:clamp(12.5px,3.6cqw,19px);color:var(--gold-bright);font-weight:600;line-height:1.15}
+.fact-hebrew{font-size:clamp(17px,5.3cqw,29px);font-family:"Noto Serif Hebrew","Times New Roman",serif;line-height:1.12;color:#f8eaca;overflow-wrap:anywhere}
+.fact-ru{font-size:clamp(11.5px,3.25cqw,17px);line-height:1.14;overflow-wrap:anywhere;text-wrap:pretty}
+.planet-inline{display:flex;align-items:center;justify-content:center;gap:4px}
+#planetSymbol{font-family:system-ui,sans-serif;color:var(--gold);font-size:clamp(15px,4.7cqw,25px)}
+.swatch{width:12cqw;height:5.7cqw;min-height:16px;border:1px solid #e8c67d;border-radius:4px}
+.gem{width:12cqw;height:7.6cqw;min-height:21px;clip-path:polygon(22% 0,78% 0,100% 35%,83% 75%,50% 100%,17% 75%,0 35%);background:conic-gradient(from 25deg at 50% 48%,var(--gem0),var(--gem1) 9%,var(--gem2) 17%,var(--gem0) 24%,var(--gem1) 35%,var(--gem0) 44%,var(--gem2) 53%,var(--gem1) 64%,var(--gem0) 75%,var(--gem2) 83%,var(--gem0) 98%);filter:drop-shadow(0 1px 3px #000)}
+.back-side{gap:3.3cqw}
+.back-side .name{font-size:clamp(40px,14cqw,74px)}
+.back-side .section{padding-top:3cqw}
+.back-side .section h2{font-size:clamp(15px,4.25cqw,23px);line-height:1.16}
+.back-side .section p{font-size:clamp(14px,3.8cqw,20px);line-height:1.32}
+.back-side .section .dream-note{margin-top:1.5cqw;color:#e4d7ba;font-size:clamp(12.5px,3.3cqw,18px)}
+.hint{text-align:center;color:var(--muted);font-size:.78rem;margin:12px 0 0}
+.source-note{font-size:.75rem;color:#9da9b7;line-height:1.5;text-align:center;margin:20px 6px 0}
+@media(min-width:650px){main{padding-top:26px}}
+@media(max-width:350px){main{padding-left:9px;padding-right:9px}.side{padding-left:14cqw;padding-right:14cqw}.controls-bottom{gap:6px}button{padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="divine-names.html">‹ 72 Имени</a><span class="brand">Бейт Шимшон</span></nav>
+<header><h1>Карточки алахических часов</h1><p id="deckDate">24 Тевета · Воскресенье, 3 января 2027 г.</p></header>
+<div class="controls">
+<div><label for="citySelect">Город</label><select id="citySelect"></select></div>
+<div><label for="hourSelect">Алахический час</label><select id="hourSelect"></select></div>
+</div>
+<div class="clock-status"><span id="status" role="status"></span><span id="interval"></span></div>
+<div class="action-row"><button type="button" class="arrow" id="prev" aria-label="Предыдущая карточка">‹</button><div class="center-status"><strong id="counter"></strong><span id="sideLabel"></span></div><button type="button" class="arrow" id="next" aria-label="Следующая карточка">›</button></div>
+<p id="noFuture" hidden>Все часы этого набора уже прошли. Показана последняя доступная карточка при открытии.</p>
+<article class="card-shell" id="cardSurface" tabindex="0" aria-label="Карточка алахического часа">
+<section class="side" id="front" aria-label="Лицевая сторона">
+<div class="card-header">
+<p class="name-label">СВЯТОЕ ИМЯ</p>
+<p class="name" id="cardName" lang="he" dir="rtl"></p>
+<div class="ordinal" id="cardOrdinal"></div><div class="date" id="cardDate"></div><div class="hour" id="cardHour"></div>
+</div>
+<section class="section"><h2>Сгула дня</h2><p id="daySgula"></p></section>
+<section class="section"><h2>Сгула часа</h2><p id="hourSgula"></p></section>
+<section class="correspondence"><h2>Соответствия часа</h2>
+<div class="facts">
+<div class="fact"><div class="fact-label">Планета</div><div class="planet-inline"><span id="planetSymbol" aria-hidden="true"></span><span class="fact-hebrew" id="planetHeb" lang="he" dir="rtl"></span></div><div class="fact-ru" id="planet"></div></div>
+<div class="fact"><div class="fact-label">Ангел</div><div class="fact-hebrew" id="angelHeb" lang="he" dir="rtl"></div><div class="fact-ru" id="angel"></div></div>
+<div class="fact"><div class="fact-label">Сфира</div><div class="fact-hebrew" id="sefHeb" lang="he" dir="rtl"></div><div class="fact-ru" id="sef"></div></div>
+<div class="fact"><div class="fact-label">Цируф <bdi lang="he" dir="rtl">אמ״ש</bdi></div><div class="fact-hebrew" id="amsh" lang="he" dir="rtl"></div></div>
+<div class="fact"><div class="fact-label">Цвет</div><div class="swatch" id="swatch" aria-hidden="true"></div><div class="fact-ru" id="color"></div></div>
+<div class="fact"><div class="fact-label">Камень</div><div class="gem" id="gem" aria-hidden="true"></div><div class="fact-ru" id="stone"></div></div>
+</div>
+</section>
+</section>
+<section class="side back-side" id="back" aria-label="Оборотная сторона" hidden>
+<div class="card-header"><p class="name" id="backName" lang="he" dir="rtl"></p><div class="ordinal" id="backOrdinal"></div><div class="hour" id="backHour"></div></div>
+<section class="section"><h2>Шимуш шиват а-кохавим</h2><p id="shimush"></p></section>
+<section class="section"><h2>День, согласно Шоршей а-Шемот</h2><p id="shorshei"></p></section>
+<section class="section"><h2>Сновидения в этот день</h2><p id="dream"></p><p class="dream-note" id="dreamNote"></p></section>
+</section>
+</article>
+<div class="controls-bottom"><button type="button" id="flip">Оборотная сторона ↻</button><button type="button" id="current">К ближайшему часу</button></div>
+<p class="hint">Свайп вправо или влево — смена часа. Нажатие на карточку — переворот.</p>
+<p class="source-note">Сведения из традиционных источников. Время рассчитывается для выбранного города; границы дневных часов определяются от восхода до захода. Содержимое карточек соответствует 24 Тевета 5787 года.</p>
+</main>
+<script src="halachic-cards.js"></script>
+</body>
+</html>
+
